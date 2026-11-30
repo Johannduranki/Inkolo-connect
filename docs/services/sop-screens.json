@@ -21,6 +21,8 @@
     ],
     "steps": [
       "Select Language / Ulimi and choose Member login or Register.",
+      "Select the help link in the blue login panel to open an email draft addressed to info@duranki.network in the device's configured email application. The user reviews and sends the message; the platform does not send it automatically. An email application or mailto handler must be configured.",
+      "On desktop, hover, focus or tap one of the scattered, differently sized community portraits to see a randomly selected service message. Escape dismisses it. Messages describe services, not customer testimonials or proof of activation. The blue panel stays fixed while the form scrolls; narrow mobile and very short screens omit the portrait panel to keep sign-in accessible.",
       "Member login: enter the registered telephone number and password, then Continue. Follow MFA when requested.",
       "Forgot password: use the registered WhatsApp number, enter the six-digit code within 10 minutes, enter and confirm a password of at least 15 characters, then sign in again. A new code replaces the old one. Rate limits, expiry, unavailable service or administrative review must not be bypassed.",
       "Register: review uploaded ID extraction and required personal/contact fields; correct OCR mistakes before submission. Do not use real identity documents in automated tests.",

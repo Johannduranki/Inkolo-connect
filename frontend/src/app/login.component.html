@@ -1,17 +1,13 @@
 <main class="login-page">
   <section class="brand-panel" aria-label="Duranki introduction">
-    <div class="brand-photo-bubbles" aria-hidden="true">
-      @for (face of brandFaces; track face) {
-        <span [class]="'photo-bubble face-' + face"></span>
-      }
-    </div>
+    <app-community-faces />
     <div class="brand-center">
       <div class="logo-frame">
         <img class="inkolo-logo" src="/duranki-up-logo-transparent.png" alt="Duranki">
       </div>
       <p class="brand-slogan">{{ "Your Gateway to Financial Freedom and Inclusion" | translate }}</p>
     </div>
-    <p class="support">{{ "Need help? Contact your platform administrator." | translate }}</p>
+    <p class="support"><a href="mailto:info@duranki.network">{{ "Need help? Contact your platform administrator." | translate }}</a></p>
   </section>
 
   <section class="form-panel">

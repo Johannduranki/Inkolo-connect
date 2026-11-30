@@ -1,5 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import {PasswordRecoveryComponent} from './password-recovery.component';
+import {CommunityFacesComponent} from './community-faces.component';
 import {environment} from '../environments/environment';
 import {LanguageComponent,TranslatePipe} from './language.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -14,7 +15,7 @@ import { RoleService, UserRole } from './core/services/role.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule,LanguageComponent,TranslatePipe,PasswordRecoveryComponent],
+  imports: [ReactiveFormsModule,LanguageComponent,TranslatePipe,PasswordRecoveryComponent,CommunityFacesComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
@@ -23,7 +24,6 @@ export class LoginComponent {
   private readonly communities = inject(MemberCommunityService);
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
-  readonly brandFaces = Array.from({ length: 16 }, (_, index) => index + 1);
   readonly existingAccount = signal(false);
   readonly idNumber = new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^(?:\d{13})?$/)] });
   readonly dateOfBirth = new FormControl('', { nonNullable: true });

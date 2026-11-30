@@ -70,6 +70,10 @@
   font-size: 0.86rem;
 }
 
+.support a { color: inherit; text-underline-offset: 4px; }
+.support a:hover { color: #fff; }
+.support a:focus-visible { outline: 2px solid #ffd568; outline-offset: 5px; border-radius: 2px; }
+
 .form-panel {
   min-width: 0;
   position: relative;
@@ -766,9 +770,10 @@ button:disabled {
   .brand-panel {
     grid-template-rows: auto auto auto;
     align-content: center;
-    gap: 32px;
+    gap: 16px;
     min-width: 0;
     padding: 32px;
+    background: #103c64;
   }
   .brand-photo-bubbles {
     position: static;
@@ -797,7 +802,7 @@ button:disabled {
     transform: none;
   }
   .brand-center .logo-frame {
-    width: min(100%, 248px);
+    width: min(100%, 210px);
     height: auto;
     aspect-ratio: 1;
     box-sizing: border-box;
@@ -815,6 +820,7 @@ button:disabled {
   .brand-slogan { font-size: 1.25rem; }
 }
 @media (min-width: 801px) and (max-height: 500px) {
+  app-community-faces { display: none; }
   .brand-photo-bubbles { display: none; }
   .brand-panel { padding: 16px; }
   .brand-slogan { font-size: 1.1rem; }
