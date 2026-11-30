@@ -24,7 +24,30 @@ async function main() {
       const faces = page.locator('app-community-faces .face');
       assert.equal(await page.locator('.support a').getAttribute('href'), 'mailto:info@duranki.network');
       assert.equal(await faces.count(), 12);
+      assert.equal(await page.locator('.community-invitation p').count(), 0);
+      assert.equal(await page.locator('.community-message').textContent(), "Together, we're building a future of opportunity and financial inclusion.");
+      assert.equal(await page.locator('.brand-slogan').count(), 0);
+      assert.equal(await page.locator('.brand-panel').getByText('Join a community', {exact:true}).count(), 0);
+      assert.equal(await page.locator('.brand-panel').getByText('Sign in / Register', {exact:true}).count(), 0);
       if (width > 800 && height > 500) {
+        const boxes = await faces.evaluateAll(elements => elements.map(element => {
+          const {x,y,width,height} = element.getBoundingClientRect();
+          return {x,y,width,height};
+        }));
+        assert(Math.max(...boxes.map(box => box.width)) >= (height > 700 ? 80 : 50), 'Featured portraits fit available height');
+        const invitation = await page.locator('.community-invitation').boundingBox();
+        assert(invitation.y >= 0, 'Invitation fits above portraits');
+        assert.match(await page.locator('.community-invitation').innerText(), /Join the movement/);
+        const logoBox = await page.locator('.logo-frame').boundingBox();
+        assert(Math.abs(logoBox.width-logoBox.height)<1, 'Logo frame must remain a circle');
+        assert(boxes.some(box => box.y > logoBox.y + logoBox.height), 'Faces extend below logo');
+        for (const box of boxes) {
+          assert(Math.hypot(box.x+box.width/2-logoBox.x-logoBox.width/2,box.y+box.height/2-logoBox.y-logoBox.height/2) > (box.width+logoBox.width)/2, 'Faces clear the central logo');
+        }
+        for (let i=0; i<boxes.length; i++) for (let j=i+1; j<boxes.length; j++) {
+          const a=boxes[i], b=boxes[j];
+          assert(Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2) > (a.width+b.width)/2+3, 'Portraits must not overlap');
+        }
         let previous = '';
         for (let i=0; i<12; i++) {
           await faces.nth(i).hover();
@@ -48,7 +71,8 @@ async function main() {
         const logo = await page.locator('.brand-center').boundingBox();
         assert(story.y + story.height <= logo.y, 'Story must not overlap logo');
         const support = await page.locator('.brand-panel .support').boundingBox();
-        assert(support.y >= 0 && support.y + support.height <= height, 'Branding fits viewport');
+        await page.screenshot({path: path.join(output,name+'.png')});
+        assert(support.y >= 0 && support.y + support.height <= height, `Branding fits ${name} viewport: ${JSON.stringify(support)}`);
         await page.screenshot({path: path.join(output,name+'.png')});
         const before = await page.locator('.brand-panel').boundingBox();
         await page.getByRole('button',{name:'Register',exact:true}).click();
