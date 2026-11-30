@@ -7,9 +7,9 @@ import {signCyclePayload} from './cycle-pay.js';
 const fail=(status,message)=>{throw Object.assign(Error(message),{status});};
 
 export class MysqlCycleBilling {
-  constructor({store,readState,updateState,config,settings=billingConfig,fetcher=fetch,now=()=>new Date().toISOString(),serviceReady=()=>true}){
+  constructor({store,readState,updateState,config,settings=billingConfig,fetcher=fetch,now=()=>new Date().toISOString(),serviceReady=()=>true,identityLinks}){
     if (!store) throw Error('A MariaDB cycle store is required.');
-    Object.assign(this,{store,readState,updateState,config,settings,fetcher,now,serviceReady});
+    Object.assign(this,{store,readState,updateState,config,settings,fetcher,now,serviceReady,identityLinks});
   }
   community(userId,id){const state=this.readState();const user=state.users.find(u=>String(u.id)===String(userId));
     if(user?.status!=='active')fail(403,'Active account required.');
@@ -19,13 +19,17 @@ export class MysqlCycleBilling {
   enabled(community,code){return serviceEnabled(this.readState(),community,code);}
   price(code,context){return effectiveServicePrice(this.readState(),code,{tenantId:context.tenantId||context.tenant_id,communityId:context.communityId||context.community_id||context.id});}
   async list(userId){
-    const rows=await this.store.all('SELECT id,tenant_id,community_id,service_code,amount_cents,mode,state,paid_until,cancelled_at,created_at,token IS NOT NULL AS has_profile,price_revision FROM cycle_subscription WHERE user_id=? ORDER BY created_at DESC',String(userId));
-    return rows.map(s=>({...s,state:s.state==='REVIEW'?'REVIEW':s.paid_until&&s.paid_until<=this.now()?'EXPIRED':s.state,renewalStatus:s.cancelled_at?'Cancelled':s.price_revision!==this.price(s.service_code,s)?.revision?'Price changed - renewed consent required':!s.has_profile?'Saved payment profile pending':!this.settings().recurringReady?'Developer configuration required':'Scheduled'}));
+    const group=await this.identityLinks?.forUser(userId);
+    if(group&&String(userId)!==group.primaryId)fail(403,'Use the primary account for consolidated history.');
+    const ids=group?.userIds||[String(userId)];
+    const rows=await this.store.all('SELECT id,user_id,tenant_id,community_id,service_code,amount_cents,mode,state,paid_until,cancelled_at,created_at,token IS NOT NULL AS has_profile,price_revision FROM cycle_subscription WHERE user_id IN ('+ids.map(()=>'?').join(',')+') ORDER BY created_at DESC',...ids);
+    return rows.map(s=>({...s,...(group?{sourceUserId:s.user_id,consolidationReview:true}:{}),state:s.state==='REVIEW'?'REVIEW':s.paid_until&&s.paid_until<=this.now()?'EXPIRED':s.state,renewalStatus:group?'Account consolidation review - collections disabled':s.cancelled_at?'Cancelled':s.price_revision!==this.price(s.service_code,s)?.revision?'Price changed - renewed consent required':!s.has_profile?'Saved payment profile pending':!this.settings().recurringReady?'Developer configuration required':'Scheduled'}));
   }
-  async active(userId,communityId){return (await this.list(userId)).filter(s=>s.mode==='live'&&s.paid_until>this.now()&&['ACTIVE','CANCELLED'].includes(s.state)&&(!communityId||s.community_id===communityId)).map(s=>({id:s.id,serviceCode:memberCapabilities[s.service_code]?.native||s.service_code,communityId:s.community_id,tenantId:s.tenant_id,planCode:'configured-monthly',planLabel:serviceCatalogue[s.service_code]+' monthly',amountCents:s.amount_cents,status:'active',subscribedAt:s.created_at,paidUntil:s.paid_until,provider:'cycle'}));}
+  async active(userId,communityId){if(await this.identityLinks?.forUser(userId))return [];return (await this.list(userId)).filter(s=>s.mode==='live'&&s.paid_until>this.now()&&['ACTIVE','CANCELLED'].includes(s.state)&&(!communityId||s.community_id===communityId)).map(s=>({id:s.id,serviceCode:memberCapabilities[s.service_code]?.native||s.service_code,communityId:s.community_id,tenantId:s.tenant_id,planCode:'configured-monthly',planLabel:serviceCatalogue[s.service_code]+' monthly',amountCents:s.amount_cents,status:'active',subscribedAt:s.created_at,paidUntil:s.paid_until,provider:'cycle'}));}
   intent(id){return this.store.get('SELECT * FROM cycle_intent WHERE request_id=?',id);}
   fulfilled(id){return this.store.get('SELECT request_id FROM cycle_fulfilment WHERE request_id=?',id);}
   async start(userId,body){
+    await this.identityLinks?.assertWritable(userId);
     const cfg=this.config(),settings=this.settings();if(!cfg.ready)fail(503,'Cycle Pay is awaiting developer configuration. No payment was taken.');
     const id=String(userId),key=body.idempotencyKey;if(typeof key!=='string'||!/^[a-zA-Z0-9-]{16,100}$/.test(key))fail(400,'A valid payment request key is required.');
     const purpose=body.purpose;if(!['wallet-top-up','subscription'].includes(purpose))fail(400,'Choose a wallet top-up or subscription.');
@@ -62,6 +66,7 @@ export class MysqlCycleBilling {
     });}catch(error){if(error.code==='ER_DUP_ENTRY')fail(409,'You already have this subscription. View or cancel it in My payments.');throw error;}
   }
   checkout(id,userId){return this.store.tx(async()=>{
+    if(this.identityLinks){const existing=await this.store.request(id);if(existing)await this.identityLinks.assertWritable(existing.user_id);}
     const result=await this.store.checkout(id,userId,this.config()),intent=await this.intent(id);
     if(await this.store.get('SELECT request_id FROM cycle_dispatch WHERE request_id=?',id))fail(409,'This renewal has already been submitted to Cycle.');
     if(intent?.subscription_id){
@@ -74,6 +79,7 @@ export class MysqlCycleBilling {
   });}
   fulfil(id,event){return this.store.tx(async()=>{
     const row=await this.store.request(id),intent=await this.intent(id);if(!intent||!row)return;
+    await this.identityLinks?.assertWritable(row.user_id);
     if(row.review_required){
       if(intent.subscription_id)await this.store.run("UPDATE cycle_subscription SET state='REVIEW' WHERE id=?",intent.subscription_id);
       if(intent.purpose==='wallet-top-up'&&row.mode==='live'&&row.charged_at)await this.updateState(state=>{(state.cycleWalletReview??={})[row.user_id]=true;});
@@ -98,6 +104,7 @@ export class MysqlCycleBilling {
     await this.store.run('INSERT INTO cycle_fulfilment VALUES(?,?)',id,now);
   });}
   cancel(userId,id){return this.store.tx(async()=>{
+    await this.identityLinks?.assertWritable(userId);
     const row=await this.store.get('SELECT id FROM cycle_subscription WHERE id=? AND user_id=?',id,String(userId));if(!row)fail(404,'Subscription not found.');
     await this.store.run("UPDATE cycle_subscription SET cancelled_at=COALESCE(cancelled_at,?),state=CASE WHEN state='REVIEW' THEN state ELSE 'CANCELLED' END,token=NULL WHERE id=?",this.now(),id);
     return {cancelled:true,message:'Future renewals cancelled. Any paid access remains until its expiry. A payment already submitted may still complete.'};
@@ -107,11 +114,13 @@ export class MysqlCycleBilling {
     let submitted=0;
     const due=await this.store.all("SELECT * FROM cycle_subscription WHERE cancelled_at IS NULL AND token IS NOT NULL AND paid_until<=? AND mode=? AND state='ACTIVE'",this.now(),cfg.mode);
     for(const sub of due){
+      if(await this.identityLinks?.forUser(sub.user_id))continue;
       const community=joinableCommunities(this.readState()).find(c=>c.id===sub.community_id||c.aliases?.includes(sub.community_id));
       if(!community||!await this.serviceReady(sub.service_code,community))continue;
       const row=await this.store.tx(async()=>{
         const current=await this.store.get('SELECT * FROM cycle_subscription WHERE id=?',sub.id);
         if(!current||current.cancelled_at||current.state!=='ACTIVE'||current.token!==sub.token||current.paid_until!==sub.paid_until)return null;
+        if(await this.identityLinks?.forUser(current.user_id))return null;
         if(!findMembership(this.readState(),sub.user_id,community)||!this.enabled(community,sub.service_code)||this.readState().users.find(u=>String(u.id)===sub.user_id)?.status!=='active')return null;
         if(this.price(sub.service_code,sub)?.revision!==sub.price_revision)return null;
         if(await this.store.get('SELECT request_id FROM cycle_intent WHERE subscription_id=? AND period_start=?',sub.id,sub.paid_until))return null;

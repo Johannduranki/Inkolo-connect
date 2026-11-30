@@ -8,7 +8,7 @@ import { memberCapabilities } from '../../frontend/public/member-service-catalog
 import { readPlatformState } from './platform-store.js';
 import {platformAdmin} from './tenant-access.js';
 
-export function createCycleRouter({requireAuth,resolveUser,store,readState=readPlatformState,config=cycleConfig,billing}={}){
+export function createCycleRouter({requireAuth,resolveUser,store,readState=readPlatformState,config=cycleConfig,billing,identityLinks}={}){
   if (!store) throw Error('A MariaDB cycle store is required.');
   const router=express.Router();
   router.post('/notifications',rateLimit({windowMs:60000,limit:300,standardHeaders:'draft-7',legacyHeaders:false}),async (req,res,next)=>{
@@ -22,8 +22,8 @@ export function createCycleRouter({requireAuth,resolveUser,store,readState=readP
   router.get('/requests',async(req,res)=>res.json({requests:await requests(req.auth.sub),ready:config().ready}));
   router.get('/billing',async(req,res)=>{
     if(!billing)return res.status(503).json({message:'The payment storage adapter must be configured before database cutover.'});
-    const state=readState(),settings=billing.settings(),cfg=config();
-    res.json({ready:cfg.ready,mode:cfg.mode,recurringReady:settings.recurringReady,topUpsEnabled:settings.topUpsEnabled,termsVersion:billingTerms,
+    const state=readState(),settings=billing.settings(),cfg=config(),group=await identityLinks?.forUser(req.auth.sub);
+    res.json({ready:!group&&cfg.ready,mode:cfg.mode,recurringReady:!group&&settings.recurringReady,topUpsEnabled:!group&&settings.topUpsEnabled,consolidationReview:!!group,termsVersion:billingTerms,
       communities:joinableCommunities(state).filter(c=>findMembership(state,req.auth.sub,c)).map(c=>({id:c.id,name:c.name,tenantName:c.tenantName,aliases:c.aliases,walletEnabled:billing.enabled(c,'wallet'),services:Object.entries(serviceCatalogue).filter(([code])=>billing.enabled(c,code)).map(([code,name])=>({code,name,mode:billing.price(code,c)?.mode||'unconfigured',amountCents:billing.price(code,c)?.amountCents,revision:billing.price(code,c)?.revision,issue:memberCapabilities[code]?.issue||''}))})),subscriptions:await billing.list(req.auth.sub)});
   });
   router.post('/billing',rateLimit({windowMs:60000,limit:10,standardHeaders:true,legacyHeaders:false}),async (req,res)=>{
@@ -63,6 +63,7 @@ export function createCycleRouter({requireAuth,resolveUser,store,readState=readP
     if(!req.cycleAdmin)return res.sendStatus(403);
     try{
       const state=readState(),body=req.body||{};
+      await identityLinks?.assertWritable(body.userId);
       const member=state.users.find(u=>String(u.id)===body.userId&&u.status==='active');
       const community=(state.importedCommunities||[]).find(c=>c.id===body.communityId);
       const belongs=community&&(state.memberCommunities||[]).some(m=>String(m.memberId)===body.userId&&m.tenantId===community.tenantId&&[m.communityId,m.churchId].includes(community.id));

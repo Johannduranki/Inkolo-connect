@@ -37,6 +37,9 @@ import { memberLocation } from './member-location.js';
 import { cycleConfig } from './cycle-pay.js';
 import { MysqlCycleStore } from './mysql-cycle-store.js';
 import { MysqlCycleBilling } from './mysql-cycle-billing.js';
+import { AccountIdentityLinks } from './account-identity-links.js';
+import { MysqlStepupHistory } from './mysql-stepup-history.js';
+import { createStepupRouter } from './stepup-api.js';
 import { MysqlHeritageStore } from './mysql-heritage-store.js';
 import { createMysqlHeritageRouter } from './mysql-heritage-api.js';
 import { createCommunityReportsRouter } from './community-reports.js';
@@ -205,7 +208,16 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
   const allowPlatformAccounts = documentAccounts;
   const app = express();
   const abuseProtection = createAuthenticatedAbuseProtection();
-  const requireAuth = (req, res, next) => authenticate(req, res, error => error ? next(error) : abuseProtection(req, res, next));
+  const identityLinks=new AccountIdentityLinks(getPool(),readPlatformState,{enabled:documentAccounts&&process.env.ACCOUNT_IDENTITY_LINKS_ENABLED==='true'});
+  const requireAuth = (req, res, next) => authenticate(req, res, error => error ? next(error) : abuseProtection(req, res, async error=>{
+    if(error)return next(error);
+    try{
+      const group=await identityLinks.forUser(req.auth.sub);
+      if(group&&String(req.auth.sub)!==group.primaryId)return res.status(403).json({message:'This historical account cannot be used for sign-in. Use the primary account.'});
+      if(group&&!['GET','HEAD','OPTIONS'].includes(req.method)&&req.path!=='/api/auth/logout')return res.status(409).json({message:'Account consolidation is read-only. Collections and account changes are disabled.'});
+      next();
+    }catch(error){next(error);}
+  }));
 
   app.disable('x-powered-by');
   app.use(requestLogging());
@@ -261,8 +273,9 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
   app.use('/api/wholesalers',createWholesalerRouter({requireAuth,readState:readPlatformState,updateState:updatePlatformState,databaseAvailable,paidSubscriptions:id=>cycleBilling.active(id)}));
   const cycleStorage='mariadb',heritageStorage='mariadb';
   const cycleStore = new MysqlCycleStore(getPool());
-  const cycleBilling=new MysqlCycleBilling({store:cycleStore,readState:readPlatformState,updateState:updatePlatformState,config:cycleConfig,serviceReady:async(code,c)=>!['trader-training','grant-distribution'].includes(code)||(await trainingStore.list()).some(p=>p.community_id===c.id&&p.state==='PUBLISHED')});
-  app.use('/api/cycle',createCycleRouter({requireAuth,resolveUser:resolveMfaUser,store:cycleStore,billing:cycleBilling,databaseAvailable}));
+  const cycleBilling=new MysqlCycleBilling({store:cycleStore,readState:readPlatformState,updateState:updatePlatformState,config:cycleConfig,identityLinks,serviceReady:async(code,c)=>!['trader-training','grant-distribution'].includes(code)||(await trainingStore.list()).some(p=>p.community_id===c.id&&p.state==='PUBLISHED')});
+  app.use('/api/cycle',createCycleRouter({requireAuth,resolveUser:resolveMfaUser,store:cycleStore,billing:cycleBilling,identityLinks,databaseAvailable}));
+  app.use('/api/stepup-history',createStepupRouter({requireAuth,resolveUser:resolveMfaUser,identityLinks,store:new MysqlStepupHistory(getPool())}));
   if(!databaseAvailable){let renewing=false;const timer=setInterval(async()=>{if(renewing)return;renewing=true;try{await cycleBilling.renewDue();}catch(error){logger.error('cycle_renewal_failed',errorDetails(error));}finally{renewing=false;}},60000);timer.unref();app.locals.stopCycleBilling=()=>clearInterval(timer);}
   app.use('/api/community-reports',createCommunityReportsRouter({requireAuth,resolveUser:resolveMfaUser,readState:readPlatformState,cycleStore,treasuryStore,databaseAvailable}));
   app.use('/api/tenant-access', createTenantAccessRouter({requireAuth,readState:readPlatformState,updateState:updatePlatformState,databaseAvailable}));
@@ -629,7 +642,8 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
           );
           user = rows[0];
         } else if (allowPlatformAccounts) {
-          user = findDemoUser(telephoneNumber, config.idPepper);
+          const canonical=await identityLinks.loginUser(telephoneNumber);
+          user=canonical?getDemoUserById(canonical.id):null;
         }
 
         if (!user || user.status !== 'active') {

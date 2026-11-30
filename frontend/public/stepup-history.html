@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StepUp Boost | Duranki</title><link rel="stylesheet" href="/stepup-history.css"><script src="/stepup-history.js" defer></script></head>
+<body><header><a href="/dashboard/member" aria-label="Duranki dashboard"><img src="/duranki-up-logo.png" alt="Duranki" width="56" height="56"></a><nav><a href="/dashboard/platform-admin" id="admin-home" hidden>Platform Admin</a><a href="/dashboard/member">My dashboard</a></nav></header>
+<main><div class="heading"><div><p class="eyebrow">TRADER CONNECT</p><h1>StepUp Boost</h1><p id="source-date">Historical loan records</p></div><span class="badge">Collections disabled</span></div>
+<p class="notice">Balances need reconciliation. Recorded payments are not a confirmed outstanding balance. No wallet or card deductions are enabled here.</p>
+<p id="status" role="status" aria-live="polite">Loading records...</p>
+<section id="directory" hidden aria-labelledby="directory-title"><h2 id="directory-title">Member history</h2><form id="search-form"><label for="search">Name or source member number<input id="search" maxlength="100" type="search"></label><label class="check"><input type="checkbox" id="all-members"> Include members without loan history</label><button type="submit">Search</button></form><p id="count"></p><div id="members"></div><div class="paging"><button id="previous" type="button">Previous</button><button id="next" type="button">Next</button></div></section>
+<section id="statement" hidden aria-labelledby="member-name"><h2 id="member-name"></h2><p id="balance">Outstanding balance: Needs reconciliation</p><ul id="flags"></ul><div id="records"></div></section></main></body></html>
