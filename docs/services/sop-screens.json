@@ -21,6 +21,8 @@
     ],
     "steps": [
       "Select Language / Ulimi and choose Member login or Register.",
+      "The Duranki logo sits to the left of the language selector above Account Access, separated by a clear gap. On very narrow screens they stack without overlapping. The form has only one Duranki logo; this positioning does not change language or authentication behaviour.",
+      "After an authorised local community setup, verify its exact parent tenant and active registration availability using the public directory, then confirm its name and alphabetical placement in the registration selector. Selecting an option for verification must not submit a new account. Community creation does not create an administrator or assign paid services.",
       "Login and registration use local system typography, softly bevelled frames and inset field borders. Keyboard focus is highlighted. These visual changes do not change validation or submit behaviour.",
       "The desktop portrait group remains vertically centered. On taller screens only the invitation is lifted to create space before the first portraits; shorter screens use an explicit heading margin. The form retains independent scrolling.",
       "The login brand panel slowly blends logo-inspired deep blue and teal shadows, with white headings and pale text/help links. The outer area around the white sign-in form blends pale blue and cyan on the same slow cycle. Both backgrounds stay still when the device requests reduced motion. This visual treatment does not change authentication or community access.",

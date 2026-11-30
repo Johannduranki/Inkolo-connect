@@ -20,10 +20,8 @@
     } @else {
     <form class="login-card" (submit)="submit(); $event.preventDefault()" novalidate>
       <div class="login-language-toolbar">
+        <img class="login-toolbar-logo" src="/duranki-up-logo-transparent.png" alt="Duranki">
         <app-language-selector [compact]="true" />
-      </div>
-      <div class="mobile-brand">
-        <img class="inkolo-logo mobile" src="/duranki-up-logo-transparent.png" alt="Duranki">
       </div>
 
       <p class="eyebrow dark">{{ "ACCOUNT ACCESS" | translate }}</p>

@@ -15,13 +15,22 @@ async function main() {
   let browser;
   try {
     browser = await chromium.launch({channel: 'msedge', headless: true});
-    for (const [name, width, height] of [['desktop',1440,1000], ['compact',900,650], ['short',1024,480], ['mobile',390,844]]) {
+    for (const [name, width, height] of [['desktop',1440,1000], ['compact',900,650], ['short',1024,480], ['mobile',390,844], ['narrow',320,740]]) {
       const page = await browser.newPage({viewport: {width,height}, hasTouch: true});
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.route('**/api/**', route => route.fulfill({status:200,json:{communities:[]}}));
       await page.goto(`http://127.0.0.1:${server.address().port}/login/`);
       const faces = page.locator('app-community-faces .face');
+      const toolbarLogo = page.locator('.login-toolbar-logo');
+      assert(await toolbarLogo.evaluate(img => img.complete && img.naturalWidth > 0));
+      assert.equal(await page.locator('.login-card img[alt="Duranki"]').count(), 1);
+      const logoRect = await toolbarLogo.boundingBox();
+      const languageRect = await page.locator('.login-language-toolbar app-language-selector').boundingBox();
+      const eyebrowRect = await page.locator('.login-card .eyebrow').boundingBox();
+      if(width>360) assert(logoRect.x+logoRect.width+15<=languageRect.x, 'Logo has space before language selector');
+      else assert(logoRect.y+logoRect.height+11<=languageRect.y, 'Narrow screens stack without overlap');
+      assert(eyebrowRect.y>=Math.max(logoRect.y+logoRect.height,languageRect.y+languageRect.height)+23, 'Account access has breathing room');
       assert.equal(await page.locator('.support a').getAttribute('href'), 'mailto:info@duranki.network');
       assert.equal(await faces.count(), 12);
       assert.match(await page.locator('.form-panel').evaluate(el => getComputedStyle(el).animationName), /brand-colour-shadows$/);
