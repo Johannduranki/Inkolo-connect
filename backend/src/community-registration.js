@@ -17,6 +17,15 @@ export function findMembership(state, userId, community) {
     (!m.tenantId || m.tenantId === community.tenantId) &&
     [community.id, ...(community.aliases || [])].includes(m.communityId || m.churchId));
 }
+export function publicRegistrationCommunities(state) {
+  return joinableCommunities(state).map(({id,name,tenantName}) => ({id,name,tenantName}));
+}
+export function registrationCommunityId(body) {
+  if (body?.communityId !== undefined && (typeof body.communityId !== 'string' || body.communityId.length > 160)) fail(400,'Choose an available community.');
+  const selected = body?.communityId?.trim() || '';
+  if (selected && body?.traderSignup === 'true' && selected !== 'community-ilembe-traders') fail(400,'Choose only one community.');
+  return selected || (body?.traderSignup === 'true' ? 'community-ilembe-traders' : '');
+}
 export function registerCommunityMember(state, userId, communityId) {
   const user = state.users.find(u => String(u.id) === String(userId));
   if (user?.status !== 'active') fail(403, 'Your account is unavailable.');

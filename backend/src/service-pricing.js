@@ -1,4 +1,5 @@
 import express from 'express';
+import {traderCheckout} from './wallet-checkout.js';
 import { memberCapabilities } from '../../frontend/public/member-service-catalogue.js';
 import { tenantDirectory, platformAdmin, permissionsFor } from './tenant-access.js';
 import { joinableCommunities } from './community-registration.js';
@@ -7,12 +8,13 @@ import { assignedServiceCodes, serviceScope, memberServiceScope, canConfigureSer
 export { effectiveServicePrice, serviceEnabled } from './service-scope.js';
 
 export const serviceCatalogue = {
-  marketplace:'Buy and Sell',jobs:'Job Search',wallet:'Wallet',payments:'Payments',
+  marketplace:'Buy and Sell','wholesale-ordering':'Wholesale Ordering',jobs:'Job Search',wallet:'Wallet',payments:'Payments',
   airtime:'Airtime',utilities:'Utilities','vas-services':'VAS Services',
   'community-membership':'Community Membership',community:'My Community',
   'grant-distribution':'Grant Distribution','trader-training':'Trader Training',
   'vuma-fibre':'Vuma Force',internet:'Internet',insurance:'Insurance',education:'Education',
-  'funeral-cover':'Funeral Cover',loans:'Loans',pos:'POS',deliveries:'Catch a Ride / Deliveries',
+  // Keep the historical ride billing key so existing agreements renew unchanged.
+  'funeral-cover':'Funeral Cover',loans:'Loans',pos:'POS',deliveries:'Catch a Ride','parcel-deliveries':'Deliveries',
   'business-services':'Business Services',projects:'Projects',referral:'Referral',
   'keycha-properties':'Keycha Properties',kzncc:'KZNCC',heritage:'Heritage / Family Tree'
 };
@@ -31,6 +33,7 @@ export function marginAllocation(amountCents,costCents,shares){
 export function configuredSubscriptionPlan(state, serviceCode, planCode, context = {}){
   const code=canonicalService(serviceCode),price=effectiveServicePrice(state,code,context);
   if(context.id && !serviceEnabled(state,context,code)) return {error:403,message:'This service is not enabled for your community.'};
+  if(code==='wholesale-ordering')return {error:403,message:'Wholesale ordering requires a paid monthly subscription.'};
   if(!Object.hasOwn(serviceCatalogue,code))return {error:400,message:'Choose a valid service.'};
   if(memberCapabilities[code]?.issue)return {error:503,message:memberCapabilities[code].detail||'This member service is not implemented yet. No subscription or payment was recorded.'};
   if(!price) return {error:409,message:'This service price has not been configured by the platform administrator.'};
@@ -72,9 +75,9 @@ export function createServicePricingRouter({requireAuth,resolveUser,readState,up
     const state=readState();
     const scope=req.query.member==='true'?memberServiceScope(state,user.id,req.query.communityId):serviceScope(state,req.query); if(!canReadServiceScope(state,user,scope))return res.sendStatus(403);
     const canEdit=req.query.member!=='true'&&canConfigureServices(state,user,scope.tenantId,scope.community);
-    res.set('Cache-Control','no-store').json({canEdit,scope:{level:scope.level,tenantId:scope.tenantId,communityId:scope.communityId},services:Object.entries(serviceCatalogue).filter(([code])=>canEdit||(scope.tenantId&&assignedServiceCodes(state,scope.tenantId).includes(code))).map(([code,name])=>{
+    res.set('Cache-Control','no-store').json({canEdit,scope:{level:scope.level,tenantId:scope.tenantId,communityId:scope.communityId},services:Object.entries(serviceCatalogue).filter(([code])=>canEdit||(scope.tenantId&&assignedServiceCodes(state,scope.tenantId).includes(code)&&(!scope.community||code!=='wholesale-ordering'||serviceEnabled(state,scope.community,code)))).map(([code,name])=>{
       const price=effectiveServicePrice(state,code,scope),own=ownServiceSetting(state,code,scope);
-      const visible={code,name,currency:'ZAR',billingInterval:'monthly',mode:price?.mode||'unconfigured',amountCents:price?.amountCents??null,revision:canEdit?own?.revision||0:price?.revision||0,effectiveRevision:price?.revision||0,priceSource:price?.source||'unconfigured',inheritPrice:scope.level!=='platform'&&(!own||own.inheritPrice===true),enabled:own?.enabled??null,effectiveEnabled:scope.community?serviceEnabled(state,scope.community,code):scope.tenantId?(state.servicePricing?.[code]?.enabled!==false&&(own?.enabled??!!state.cycleServiceAvailability?.tenants?.find(t=>t.id===scope.tenantId)?.serviceCodes?.some(s=>canonicalService(s)===code))):own?.enabled!==false,checkoutReady:checkoutReady(),readiness:memberCapabilities[code]?.issue||'Member screen available',readinessDetail:memberCapabilities[code]?.detail||''};
+      const visible={code,name,currency:'ZAR',billingInterval:'monthly',mode:price?.mode||'unconfigured',amountCents:price?.amountCents??null,revision:canEdit?own?.revision||0:price?.revision||0,effectiveRevision:price?.revision||0,priceSource:price?.source||'unconfigured',inheritPrice:scope.level!=='platform'&&(!own||own.inheritPrice===true),enabled:own?.enabled??null,effectiveEnabled:scope.community?serviceEnabled(state,scope.community,code):scope.tenantId?(state.servicePricing?.[code]?.enabled!==false&&(own?.enabled??!!state.cycleServiceAvailability?.tenants?.find(t=>t.id===scope.tenantId)?.serviceCodes?.some(s=>canonicalService(s)===code))):own?.enabled!==false,walletCheckout:traderCheckout(scope.community),checkoutReady:traderCheckout(scope.community)||checkoutReady(),readiness:memberCapabilities[code]?.issue||'Member screen available',readinessDetail:memberCapabilities[code]?.detail||''};
       const commission=salesCommission(state,code);
       if(commission&&canEdit)Object.assign(visible,{salesCommission:commission,canEditCommission:true});
       return canEdit?{...visible,costCents:price?.costCents??null,shares:price?.shares??null}:visible;
@@ -98,6 +101,7 @@ export function createServicePricingRouter({requireAuth,resolveUser,readState,up
     if(!user||user.status!=='active'||!canConfigureServices(readState(),user,scope.tenantId,scope.community))return res.sendStatus(403);
     const code=req.params.code,{mode,amountCents,costCents,shares,revision}=req.body||{};
     if(!Object.hasOwn(serviceCatalogue,code))return res.status(404).json({message:'Unknown service.'});
+    if(code==='wholesale-ordering' && mode!=='paid')return res.status(400).json({message:'Set a monthly ordering fee. Browsing is always free.'});
     if(![undefined,null,true,false].includes(req.body?.enabled))return res.status(400).json({message:'Choose enabled, disabled or inherited availability.'});
     if(req.body?.inheritPrice===true&&scope.level!=='platform'){
       if(!Number.isSafeInteger(revision)||revision<0)return res.status(400).json({message:'Valid revision required.'});

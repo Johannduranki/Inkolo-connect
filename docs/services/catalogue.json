@@ -1,0 +1,760 @@
+[
+  {
+    "id": "identity",
+    "name": "Identity and access",
+    "products": [],
+    "status": "Implemented",
+    "entryPoints": [
+      "backend/src/auth.js",
+      "backend/src/password-recovery.js",
+      "frontend/src/app/password-recovery.component.ts",
+      "backend/src/mfa-api.js",
+      "backend/src/registration-details.js",
+      "frontend/src/app/login.component.ts"
+    ],
+    "tests": [
+      "backend/test/mfa.test.js",
+      "backend/test/password-recovery.test.js",
+      "backend/integration/password-recovery-http.test.js",
+      "backend/test/registration-details.test.js",
+      "backend/test/identity-ocr-security.test.js"
+    ],
+    "dependsOn": [],
+    "operations": {
+      "Registration": [
+        "Capture and review ID details",
+        "Reject duplicate signups"
+      ],
+      "Authentication": [
+        "Validate password and session",
+        "Challenge and recover MFA",
+        "Recover an eligible member password through WhatsApp"
+      ],
+      "Profile": [
+        "Maintain verified details",
+        "Save language preference"
+      ]
+    }
+  },
+  {
+    "id": "tenancy",
+    "name": "Tenants and communities",
+    "products": [
+      "community",
+      "community-membership"
+    ],
+    "status": "Implemented",
+    "entryPoints": [
+      "backend/src/tenant-access.js",
+      "backend/src/community-registration.js",
+      "backend/src/community-selection.js"
+    ],
+    "tests": [
+      "backend/test/tenant-access.test.js",
+      "backend/test/community-registration.test.js",
+      "backend/test/community-landing.test.js"
+    ],
+    "dependsOn": [
+      "identity"
+    ],
+    "operations": {
+      "Membership": [
+        "Join a community",
+        "Resolve member landing page"
+      ],
+      "Administration": [
+        "Scope staff roles",
+        "Manage tenant branding"
+      ],
+      "Communications": [
+        "Authorize community messages",
+        "Scope community reports"
+      ]
+    }
+  },
+  {
+    "id": "catalogue",
+    "name": "Service configuration and entitlements",
+    "products": [],
+    "status": "Implemented",
+    "entryPoints": [
+      "backend/src/service-scope.js",
+      "backend/src/service-pricing.js",
+      "frontend/public/member-service-catalogue.js"
+    ],
+    "tests": [
+      "backend/test/duranki-service-authority.test.js",
+      "backend/test/service-pricing.test.js",
+      "backend/test/catalogue-reconciliation.test.js"
+    ],
+    "dependsOn": [
+      "tenancy"
+    ],
+    "operations": {
+      "Configuration": [
+        "Set Duranki prices and availability",
+        "Assign products to tenants"
+      ],
+      "Discovery": [
+        "Filter member catalogue",
+        "Resolve service logos"
+      ]
+    }
+  },
+  {
+    "id": "cycle-pay",
+    "name": "Cycle Pay provider integration",
+    "products": [
+      "payments"
+    ],
+    "status": "Saved-card pilot implemented with mock-provider tests; external sandbox acceptance and live use remain gated",
+    "entryPoints": [
+      "backend/src/cycle-api.js",
+      "backend/src/cycle-payment-methods.js",
+      "frontend/public/cycle-payment-methods.js",
+      "backend/src/cycle-pay.js",
+      "backend/src/mysql-cycle-store.js",
+      "frontend/public/cycle.js"
+    ],
+    "tests": [
+      "backend/test/cycle-boundary.test.js",
+      "backend/integration/mysql-cycle.test.js"
+    ],
+    "dependsOn": [
+      "identity"
+    ],
+    "operations": {
+      "Hosted checkout": [
+        "Create scoped payment request",
+        "Launch provider-hosted checkout"
+      ],
+      "Card support pilot (proposed)": [
+        "Confirm supported card and token lifecycle in provider sandbox",
+        "Implement hosted setup and explicit reuse consent",
+        "Handle decline, cancellation and expired token"
+      ],
+      "Notifications": [
+        "Authenticate provider notification",
+        "Reconcile duplicate and delayed events"
+      ]
+    }
+  },
+  {
+    "id": "wallet",
+    "name": "Trader wallet and ledger",
+    "products": [
+      "wallet"
+    ],
+    "status": "Internal ledger implemented; external funding channels gated",
+    "entryPoints": [
+      "backend/src/wallet-checkout.js",
+      "backend/src/wallet-security.js",
+      "backend/src/treasury-api.js"
+    ],
+    "tests": [
+      "backend/test/wallet-security.test.js",
+      "backend/test/wallet-checkout.test.js",
+      "backend/test/wallet-idempotency.test.js"
+    ],
+    "dependsOn": [
+      "identity"
+    ],
+    "operations": {
+      "Ledger": [
+        "Validate available balance and holds",
+        "Post debit or credit with replay protection"
+      ],
+      "Reconciliation": [
+        "Reverse against original receipt",
+        "Review inconsistent balances"
+      ]
+    }
+  },
+  {
+    "id": "subscriptions",
+    "name": "Subscription billing",
+    "products": [],
+    "status": "Implemented; Cycle agreements and wallet periods coexist",
+    "entryPoints": [
+      "backend/src/mysql-cycle-billing.js",
+      "backend/src/subscription-cancellation.js",
+      "frontend/public/cycle-billing-ui.js"
+    ],
+    "tests": [
+      "backend/test/wallet-checkout.test.js",
+      "backend/test/subscription-cancellation.test.js"
+    ],
+    "dependsOn": [
+      "wallet",
+      "cycle-pay",
+      "catalogue"
+    ],
+    "operations": {
+      "Enrolment": [
+        "Resolve configured price and access",
+        "Record consent and paid period"
+      ],
+      "Lifecycle": [
+        "Cancel future renewal",
+        "Expire or reconcile access"
+      ]
+    }
+  },
+  {
+    "id": "wholesale",
+    "name": "Wholesale ordering and fulfilment",
+    "products": [
+      "wholesale-ordering"
+    ],
+    "status": "Implemented in local checkout",
+    "entryPoints": [
+      "backend/src/wholesaler-orders.js",
+      "backend/src/wholesale-batches.js",
+      "frontend/public/supplier-catalogue.js",
+      "frontend/public/wholesaler-orders.js"
+    ],
+    "tests": [
+      "backend/test/wholesale-batches.test.js",
+      "backend/test/wholesale-supplier.test.js",
+      "backend/test/wholesaler-orders.test.js"
+    ],
+    "dependsOn": [
+      "subscriptions",
+      "wallet"
+    ],
+    "operations": {
+      "Supplier catalogue": [
+        "Provision supplier login",
+        "Publish stock and prices"
+      ],
+      "Checkout": [
+        "Enforce ordering weekdays",
+        "Debit wallet and persist order atomically"
+      ],
+      "Invoicing": [
+        "Group paid orders by supplier",
+        "Record external settlement reference"
+      ],
+      "Distribution": [
+        "Schedule and release pickup",
+        "Record handover and trader acknowledgement"
+      ]
+    }
+  },
+  {
+    "id": "grants",
+    "name": "Grant distribution",
+    "products": [
+      "grant-distribution"
+    ],
+    "status": "Implemented in local checkout",
+    "entryPoints": [
+      "backend/src/trader-grants.js",
+      "frontend/public/trader-grants.js"
+    ],
+    "tests": [
+      "backend/test/trader-grants.test.js"
+    ],
+    "dependsOn": [
+      "wallet",
+      "tenancy"
+    ],
+    "operations": {
+      "Disbursement": [
+        "Select eligible recipients",
+        "Credit funded batch exactly once"
+      ],
+      "Audit": [
+        "Match funding debits and receipts",
+        "Review rejected batches"
+      ]
+    }
+  },
+  {
+    "id": "funeral",
+    "name": "Funeral cover",
+    "products": [
+      "funeral-cover"
+    ],
+    "status": "Applications and premiums implemented; provider confirmation separate",
+    "entryPoints": [
+      "backend/src/funeral-applications.js",
+      "backend/src/funeral-cover-config.js",
+      "frontend/public/funeral-application.js"
+    ],
+    "tests": [
+      "backend/test/funeral-applications.test.js",
+      "backend/test/funeral-cover-config.test.js"
+    ],
+    "dependsOn": [
+      "catalogue",
+      "wallet"
+    ],
+    "operations": {
+      "Plans": [
+        "Price individual and family cover",
+        "Configure dependants"
+      ],
+      "Applications": [
+        "Reuse registered member details",
+        "Capture dependants and consent"
+      ],
+      "Premiums": [
+        "Collect wallet premium",
+        "Distinguish paid from insured"
+      ]
+    }
+  },
+  {
+    "id": "learning",
+    "name": "Learning and trader programmes",
+    "products": [
+      "trader-training",
+      "education"
+    ],
+    "status": "Trader training and study modules present; education product not marked ready",
+    "entryPoints": [
+      "backend/src/trader-training.js",
+      "backend/src/study-modules.js"
+    ],
+    "tests": [
+      "backend/test/study-modules.test.js",
+      "backend/test/trader-training-subscription.test.js"
+    ],
+    "dependsOn": [
+      "subscriptions"
+    ],
+    "operations": {
+      "Programmes": [
+        "Publish community curriculum",
+        "Gate enrolment"
+      ],
+      "Learning": [
+        "Deliver lessons",
+        "Record assessments"
+      ]
+    }
+  },
+  {
+    "id": "market",
+    "name": "Marketplace and trader businesses",
+    "products": [
+      "marketplace"
+    ],
+    "status": "Member workflows present; automated commission collection separate",
+    "entryPoints": [
+      "backend/src/listing-security.js",
+      "backend/src/sales-commission.js",
+      "frontend/src/app/features/buy-sell"
+    ],
+    "tests": [
+      "backend/test/sales-commission.test.js"
+    ],
+    "dependsOn": [
+      "catalogue"
+    ],
+    "operations": {
+      "Listings": [
+        "Manage seller catalogue",
+        "Browse offers"
+      ],
+      "Commission": [
+        "Configure rate",
+        "Calculate sale-based quote"
+      ]
+    }
+  },
+  {
+    "id": "jobs",
+    "name": "Job search",
+    "products": [
+      "jobs"
+    ],
+    "status": "Member feature present",
+    "entryPoints": [
+      "frontend/src/app/features/job-search",
+      "backend/src/platform-api.js"
+    ],
+    "tests": [],
+    "dependsOn": [
+      "tenancy"
+    ],
+    "operations": {
+      "Opportunities": [
+        "Scope job listings",
+        "Validate application workflow"
+      ]
+    }
+  },
+  {
+    "id": "transport",
+    "name": "Transport and parcels",
+    "products": [
+      "deliveries",
+      "parcel-deliveries"
+    ],
+    "status": "Ride matching present; parcel booking/tracking not implemented",
+    "entryPoints": [
+      "backend/src/ride-security.js",
+      "frontend/src/app/features/catch-a-ride"
+    ],
+    "tests": [
+      "backend/test/ride-security.test.js"
+    ],
+    "dependsOn": [
+      "subscriptions"
+    ],
+    "operations": {
+      "Rides": [
+        "Request a ride",
+        "Match in scope"
+      ],
+      "Parcels (proposed)": [
+        "Specify booking contract",
+        "Specify tracking events"
+      ]
+    }
+  },
+  {
+    "id": "utilities",
+    "name": "Value-added services",
+    "products": [
+      "airtime",
+      "utilities",
+      "vas-services"
+    ],
+    "status": "Provider fulfilment not connected",
+    "entryPoints": [
+      "frontend/src/app/features/vas",
+      "backend/src/platform-api.js"
+    ],
+    "tests": [],
+    "dependsOn": [
+      "catalogue"
+    ],
+    "operations": {
+      "Airtime and data": [
+        "Quote bundle",
+        "Specify fulfilment receipt"
+      ],
+      "Electricity": [
+        "Validate meter input",
+        "Specify token reconciliation"
+      ]
+    }
+  },
+  {
+    "id": "connectivity",
+    "name": "Connectivity",
+    "products": [
+      "vuma-fibre",
+      "internet"
+    ],
+    "status": "Provider integration required",
+    "entryPoints": [
+      "frontend/public/member-service-catalogue.js"
+    ],
+    "tests": [],
+    "dependsOn": [
+      "catalogue"
+    ],
+    "operations": {
+      "Fibre": [
+        "Define availability lookup",
+        "Define activation outcome"
+      ],
+      "Internet": [
+        "Specify packages",
+        "Specify provider ordering"
+      ]
+    }
+  },
+  {
+    "id": "finance-products",
+    "name": "Financial product incubation",
+    "products": [
+      "insurance",
+      "loans",
+      "pos"
+    ],
+    "status": "StepUp Boost historical review implemented; new lending and collections disabled. Insurance and POS remain incomplete.",
+    "entryPoints": [
+      "frontend/public/member-service-catalogue.js",
+      "backend/src/stepup-api.js",
+      "backend/src/account-identity-links.js",
+      "frontend/public/stepup-history.html"
+    ],
+    "tests": [
+      "backend/test/member-loans.test.js",
+      "backend/test/stepup-history.test.js",
+      "backend/test/stepup-reconciliation.test.js",
+      "backend/test/account-identity-links.test.js",
+      "backend/integration/stepup-history.test.js"
+    ],
+    "dependsOn": [
+      "catalogue"
+    ],
+    "operations": {
+      "Loans": [
+        "Review preserved StepUp applications and payments",
+        "Review account links and unresolved balances",
+        "Keep new lending and collections disabled"
+      ],
+      "Insurance": [
+        "Define non-funeral policy lifecycle",
+        "Define provider confirmation"
+      ],
+      "Point of sale": [
+        "Define merchant acceptance",
+        "Define reconciliation contract"
+      ]
+    }
+  },
+  {
+    "id": "business",
+    "name": "Business services and projects",
+    "products": [
+      "business-services",
+      "projects"
+    ],
+    "status": "Catalogue placeholders",
+    "entryPoints": [
+      "frontend/public/member-service-catalogue.js"
+    ],
+    "tests": [],
+    "dependsOn": [
+      "catalogue"
+    ],
+    "operations": {
+      "Business services": [
+        "Define service request",
+        "Define completion evidence"
+      ],
+      "Projects": [
+        "Define participation",
+        "Define milestones"
+      ]
+    }
+  },
+  {
+    "id": "referrals",
+    "name": "Referrals",
+    "products": [
+      "referral"
+    ],
+    "status": "Referral controls present; automated rewards not connected",
+    "entryPoints": [
+      "backend/src/referral-security.js"
+    ],
+    "tests": [
+      "backend/test/referral-security.test.js"
+    ],
+    "dependsOn": [
+      "tenancy"
+    ],
+    "operations": {
+      "Attribution": [
+        "Validate referring member",
+        "Prevent self referral"
+      ],
+      "Rewards (proposed)": [
+        "Define eligibility",
+        "Specify payout deduplication"
+      ]
+    }
+  },
+  {
+    "id": "property",
+    "name": "Property services",
+    "products": [
+      "keycha-properties"
+    ],
+    "status": "Feature present; verify journey before release",
+    "entryPoints": [
+      "frontend/src/app/features/keytcha-properties"
+    ],
+    "tests": [],
+    "dependsOn": [
+      "tenancy"
+    ],
+    "operations": {
+      "Properties": [
+        "Scope property listings",
+        "Verify member enquiry journey"
+      ]
+    }
+  },
+  {
+    "id": "kzncc",
+    "name": "KZNCC operations",
+    "products": [
+      "kzncc"
+    ],
+    "status": "Feature and administration screens present",
+    "entryPoints": [
+      "frontend/src/app/features/kzncc",
+      "frontend/src/app/features/kzncc-admin"
+    ],
+    "tests": [],
+    "dependsOn": [
+      "tenancy"
+    ],
+    "operations": {
+      "Member operations": [
+        "Review available resources",
+        "Verify community access"
+      ],
+      "Administration": [
+        "Manage scoped directory",
+        "Verify restricted access"
+      ]
+    }
+  },
+  {
+    "id": "heritage",
+    "name": "Heritage and family tree",
+    "products": [
+      "heritage"
+    ],
+    "status": "Implemented",
+    "entryPoints": [
+      "backend/src/mysql-heritage-api.js",
+      "backend/src/mysql-heritage-store.js"
+    ],
+    "tests": [
+      "backend/test/heritage-scope-ui.test.js"
+    ],
+    "dependsOn": [
+      "tenancy"
+    ],
+    "operations": {
+      "Family tree": [
+        "Manage family links",
+        "Scope access to family data"
+      ]
+    }
+  },
+  {
+    "id": "agreements",
+    "name": "Agreements and provider documents",
+    "products": [],
+    "status": "Legal evidence and provider workspace present; employee contract coverage to assess",
+    "entryPoints": [
+      "backend/src/legal-agreements.js",
+      "backend/src/provider-security.js",
+      "frontend/src/app/features/service-provider"
+    ],
+    "tests": [
+      "backend/test/agreement-security.test.js",
+      "backend/test/provider-security.test.js"
+    ],
+    "dependsOn": [
+      "identity",
+      "tenancy"
+    ],
+    "operations": {
+      "Agreements": [
+        "Version acceptance evidence",
+        "Retrieve authorized documents"
+      ],
+      "Provider workspace": [
+        "Scope access grants",
+        "Review private uploads"
+      ],
+      "Workforce contracts (discovery)": [
+        "Inventory worker-to-CEO role templates",
+        "Define approval and countersignature"
+      ]
+    }
+  },
+  {
+    "id": "accounts",
+    "name": "Accounting and reporting",
+    "products": [],
+    "status": "Implemented surfaces; reconcile before extraction",
+    "entryPoints": [
+      "backend/src/accounting-api.js",
+      "backend/src/community-reports.js",
+      "frontend/src/app/features/accounting"
+    ],
+    "tests": [
+      "backend/test/accounting-api.test.js",
+      "backend/test/community-reports.test.js"
+    ],
+    "dependsOn": [
+      "tenancy",
+      "wallet"
+    ],
+    "operations": {
+      "Finance reporting": [
+        "Scope accounting views",
+        "Reconcile statements"
+      ],
+      "Community reporting": [
+        "Aggregate community activity",
+        "Restrict report access"
+      ]
+    }
+  },
+  {
+    "id": "experience",
+    "name": "Member and admin experience",
+    "products": [],
+    "status": "Shared UI",
+    "entryPoints": [
+      "frontend/src/app/dashboard.component.ts",
+      "backend/src/language-preferences.js"
+    ],
+    "tests": [
+      "backend/test/dashboard-switcher.test.js",
+      "backend/test/language-preferences.test.js",
+      "backend/test/member-catalogue-visibility.test.js"
+    ],
+    "dependsOn": [
+      "identity",
+      "catalogue"
+    ],
+    "operations": {
+      "Navigation": [
+        "Resolve active dashboard",
+        "Preserve tenant and community context"
+      ],
+      "Presentation": [
+        "Localize English and isiZulu",
+        "Maintain accessible mobile layouts"
+      ]
+    }
+  },
+  {
+    "id": "runtime",
+    "name": "Storage, security and release engineering",
+    "products": [],
+    "status": "Shared infrastructure",
+    "entryPoints": [
+      "backend/src/mysql-platform-store.js",
+      "backend/src/database-readiness.js",
+      "frontend/scripts/static-routes.mjs",
+      ".github/workflows/main.yml"
+    ],
+    "tests": [
+      "backend/test/database-readiness.test.js",
+      "backend/test/schema-migration.test.js",
+      "backend/test/frontend-origins.test.js"
+    ],
+    "dependsOn": [],
+    "operations": {
+      "Persistence": [
+        "Check store readiness",
+        "Exercise isolated backup restore"
+      ],
+      "Delivery": [
+        "Build Angular and Apache routes",
+        "Verify API and browser origin"
+      ],
+      "Operations": [
+        "Monitor failures without private data",
+        "Rehearse rollback"
+      ]
+    }
+  }
+]

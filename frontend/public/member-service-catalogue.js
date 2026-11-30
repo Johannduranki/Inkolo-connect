@@ -6,15 +6,16 @@ export const memberCapabilities = {
   airtime:{issue:'Provider connection required',detail:'Airtime and data belong to VAS. Live provider fulfilment is not connected.'},
   utilities:{issue:'Provider connection required',detail:'Prepaid electricity belongs to VAS. Live token fulfilment is not connected.'},
   'vas-services':{issue:'Provider connection required',detail:'Airtime, data and electricity screens exist, but live provider fulfilment is not connected.'},
-  'community-membership':{}, community:{},
+  'community-membership':{}, community:{}, 'wholesale-ordering':{route:'/dashboard/wholesaler-orders',detail:'Compare shop and subscriber prices. Paid subscribers can order stock.'},
   'grant-distribution':{route:'/dashboard/trader-training',detail:'Grant eligibility is linked to published training. Eligibility does not transfer funds.'},
   'trader-training':{route:'/dashboard/trader-training',detail:'A published community programme is required before lessons and assessments can begin.'},
   'vuma-fibre':{issue:'Provider connection required',detail:'Live connectivity ordering and provider fulfilment require setup.'},
   internet:{issue:'Provider connection required',detail:'Internet is a separate enabled service. Its provider and ordering workflow require setup.'},
   insurance:{issue:'Not yet implemented'}, education:{native:'eduu',issue:'Not yet implemented'},
   'funeral-cover':{native:'funeral',issue:'View cover plans',detail:'Individual and family applications use separately configured cover prices. Payment and provider confirmation are required before cover is active.'},
-  loans:{issue:'Not yet implemented',detail:'Loan applications, approvals and payouts are not connected.'},
+  loans:{issue:'Historical review only',detail:'StepUp Boost history is available for verified accounts. New lending and collections are disabled.'},
   pos:{issue:'Not yet implemented'}, deliveries:{native:'catch-a-ride',detail:'Ride requests and matching are available; payment settlement is separate.'},
+  'parcel-deliveries':{detail:'Subscription for local parcel deliveries. Booking and tracking are not included.'},
   'business-services':{issue:'Not yet implemented'},projects:{issue:'Not yet implemented'},
   referral:{issue:'Provider connection required',detail:'Automated referral rewards and recurring payouts are not connected.'},
   'keycha-properties':{}, kzncc:{}, heritage:{route:'/dashboard/heritage'}
@@ -27,13 +28,13 @@ export function reconcileMemberCatalogue(existing, rows, loaded = true, context 
     const old = existing.find(s => s.code === code) || {};
     const training = ['trader-training','grant-distribution'].includes(row.code);
     const programmeStatus = training ? context.trainingLoaded ? context.programmeReady ? '' : 'Programme setup required' : 'Programme status unavailable' : '';
-    const status = cap.issue || (!loaded ? 'Status unavailable' : row.mode === 'unconfigured' || !row.mode ? 'Pricing required' : row.mode === 'paid' ? row.checkoutReady ? programmeStatus || 'Cycle Pay checkout' : 'Payment setup required' : programmeStatus || 'Available');
+    const status = cap.issue || (!loaded ? 'Status unavailable' : row.mode === 'unconfigured' || !row.mode ? 'Pricing required' : row.mode === 'paid' ? row.checkoutReady ? programmeStatus || (row.walletCheckout?'Wallet checkout':'Cycle Pay checkout') : 'Payment setup required' : programmeStatus || 'Available');
     const detail = cap.detail || (cap.issue ? 'The member workflow has not been implemented yet.' : '');
-    const priceNote = !loaded ? 'Service pricing could not be loaded. Refresh to retry.' : !row.mode || row.mode === 'unconfigured' ? 'An administrator must set free access or a monthly price.' : row.mode === 'paid' ? 'Monthly access price: R'+(row.amountCents/100).toFixed(2)+(row.checkoutReady?'. Pay securely through Cycle Pay.':'. Cycle Pay configuration is required.') : 'No monthly access fee.';
-    const blocked = !['Available','Cycle Pay checkout'].includes(status);
+    const priceNote = !loaded ? 'Service pricing could not be loaded. Refresh to retry.' : !row.mode || row.mode === 'unconfigured' ? 'An administrator must set free access or a monthly price.' : row.mode === 'paid' ? 'Monthly access price: R'+(row.amountCents/100).toFixed(2)+(row.walletCheckout?'. Pay from your wallet.':row.checkoutReady?'. Pay securely through Cycle Pay.':'. Cycle Pay configuration is required.') : 'No monthly access fee.';
+    const blocked = !['Available','Cycle Pay checkout','Wallet checkout'].includes(status);
     return {...old,code,name:row.name,canonicalCode:row.code,image:row.logoUrl || (row.code === 'funeral-cover' ? context.funeralLogo : '') || old.image || '',accent:old.accent || '#007c94',
       description:[detail,priceNote].filter(Boolean).join(' '),tag:status,catalogueStatus:status,catalogueDetail:[detail,priceNote].filter(Boolean).join(' '),
-      catalogueConfigured: loaded && (row.code === 'funeral-cover' ? context.funeralReady === true : ['Available','Cycle Pay checkout'].includes(status)),
+      catalogueConfigured: loaded && (row.code === 'funeral-cover' ? context.funeralReady === true : ['Available','Cycle Pay checkout','Wallet checkout'].includes(status)),
       catalogueBlocked:blocked,catalogueRoute:cap.route || '',availability:blocked?'coming-soon':'available',
       billingNote:priceNote,plans:['free','paid'].includes(row.mode)&&!cap.issue?[{code:row.mode==='free'?'configured-free':'configured-monthly',name:row.name+' access',price:row.mode==='free'?'Free':'R'+(row.amountCents/100).toFixed(2)+' / month',description:priceNote}]:[]};
   });

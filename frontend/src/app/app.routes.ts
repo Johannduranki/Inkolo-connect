@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './auth.guard';
 import { LoginComponent } from './login.component';
-import { CommunityComponent } from './community.component';
+
 import { KznccDashboardComponent } from './features/kzncc/kzncc-dashboard/kzncc-dashboard.component';
 import { roleGuard } from './role.guard';
 import { MemberDashboardComponent } from './features/dashboards/member-dashboard/member-dashboard.component';
@@ -80,7 +80,7 @@ export const routes: Routes = [
     data: { role: 'Service Provider User' }
   },
   { path: 'dashboard', pathMatch: 'full', redirectTo: 'dashboard/member' },
-  { path: 'community', component: CommunityComponent, canActivate: [authGuard] },
+  { path: 'community', loadComponent: () => import('./community.component').then(m=>m.CommunityComponent), canActivate: [authGuard] },
   { path: 'kzncc', component: KznccDashboardComponent, canActivate: [authGuard] },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   { path: '**', redirectTo: 'login' }

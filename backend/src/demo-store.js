@@ -12,6 +12,7 @@ function accountUser(user) {
     email: user.email ?? null,
     roles: user.roles ?? ['Member'],
     status: user.status ?? 'active',
+    wholesaleSupplier: Boolean(user.wholesaleSupplierId),
     membership_type: user.membershipType ?? null
   };
 }

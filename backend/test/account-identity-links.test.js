@@ -44,7 +44,7 @@ test('billing preserves both owners and blocks all write entry points',async()=>
  const billing=new MysqlCycleBilling({store,identityLinks:links,readState:()=>({}),config:()=>({ready:true}),settings:()=>({recurringReady:true}),fetcher:async()=>providerCalls++});
  const rows=await billing.list('p');assert.deepEqual(rows.map(r=>r.sourceUserId),['p','s']);assert.ok(rows.every(r=>r.consolidationReview));
  await assert.rejects(billing.list('s'),{status:403});assert.deepEqual(await billing.active('p'),[]);
- for(const run of [()=>billing.start('p',{}),()=>billing.checkout('request','p'),()=>billing.fulfil('request',{}),()=>billing.cancel('p','one')])await assert.rejects(run(),{status:409});
+ for(const run of [()=>billing.start('p',{}),()=>billing.walletMonth('p',{}),()=>billing.checkout('request','p'),()=>billing.fulfil('request',{}),()=>billing.cancel('p','one')])await assert.rejects(run(),{status:409});
  assert.equal(writes,0);assert.equal(providerCalls,0);
 });
 test('ready recurring billing still skips both linked owners without dispatch',async()=>{

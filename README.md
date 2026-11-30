@@ -3,6 +3,9 @@
 The original application uses Angular, Node.js/Express and MariaDB. This is not
 the separate, unfinished duranki-separated architecture migration.
 
+For developer ownership, per-service entry points, tests and the Jira starter backlog,
+see the [engineering service map](docs/services/README.md).
+
 **Existing dev server:** Johann must complete the one-time
 [MariaDB server setup](docs/JOHANN_MARIADB_DEV_SETUP.md). The unchanged GitHub
 deployment does not perform database initialization or install private secrets.

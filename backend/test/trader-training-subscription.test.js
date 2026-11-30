@@ -38,6 +38,18 @@ test('new free access saves canonical membership scope and cannot bypass Duranki
   state.servicePricing['trader-training']={enabled:true,mode:'paid',amountCents:500};
   assert.equal((await f.request(body)).code,400);assert.equal(f.saved.length,1);
 });
+test('members can subscribe independently to assigned ride and delivery services',async()=>{
+  const state={tenantAccessDirectory:[{id:'t',name:'Tenant'}],importedCommunities:[{id:'c',tenantId:'t',name:'Community'}],memberCommunities:[{memberId:'7',communityId:'c',tenantId:'t'}],servicePricing:{deliveries:{mode:'free',amountCents:0},'parcel-deliveries':{mode:'free',amountCents:0}},durankiServiceAssignments:{t:{serviceCodes:['deliveries']}}};
+  const f=fixture(state),send=serviceCode=>f.request({serviceCode,planCode:'configured-free',acceptance:{accepted:true}});
+  assert.equal((await send('catch-a-ride')).code,201);
+  assert.equal((await send('parcel-deliveries')).code,403);
+  state.durankiServiceAssignments.t.serviceCodes=['parcel-deliveries'];
+  assert.equal((await send('parcel-deliveries')).code,201);
+  assert.equal((await send('catch-a-ride')).code,403);
+  assert.deepEqual(f.saved.map(s=>[s.serviceCode,s.status]),[['catch-a-ride','active'],['parcel-deliveries','active']]);
+  state.memberCommunities=[];
+  assert.equal((await send('parcel-deliveries')).code,403);
+});
 test('training requires terms and rejects unknown plans before saving',async()=>{
   const f=fixture();
   assert.equal((await f.request({serviceCode:'trader-training',planCode:'free',acceptance:{accepted:false}})).code,400);

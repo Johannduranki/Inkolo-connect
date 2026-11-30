@@ -31,6 +31,7 @@ export async function requireAuth(req, res, next) {
   }
   try {
     if(req.auth.purpose==='mfa')return res.status(403).json({code:'MFA_REQUIRED',message:'Complete Google Authenticator verification.'});
+    if(req.app.locals.passwordSessionAllowed && !await req.app.locals.passwordSessionAllowed(req.auth)) return res.status(401).json({message:'Your password has changed. Sign in again.'});
     if (req.app.locals.sessions && !await req.app.locals.sessions.allowed(req.auth, !req.originalUrl?.includes('/presence'))) return res.status(401).json({ message: 'Sign in again to continue.' });
     if(req.app.locals.mfa){
       const {store,resolveUser}=req.app.locals.mfa;

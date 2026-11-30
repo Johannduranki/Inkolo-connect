@@ -1,0 +1,423 @@
+{
+  "tenancy": {
+    "role": "Assigned member; tenant staff with the matching permission",
+    "route": "/dashboard/tenant",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Member: open Join a community, choose the intended community, and select Register as a community member. Verify the returned membership and the next landing page; membership is not the same as paying a service fee.",
+      "Tenant staff: select the tenant in Tenant workspace. The legacy Trader Connect tenant link redirects to Inkolo Connect. Confirm the tenant name before continuing.",
+      "Use Overview for tenant identity and Communities for its registered communities. If a tab is absent, do not manipulate its URL to get access.",
+      "With users.manage permission, open Users & Permissions. Choose Add User, enter the telephone number and new-account fields where required, and select only the permissions needed.",
+      "For existing staff choose Edit access, adjust allowed permissions or access status, and select Save access. Review the refreshed row. You cannot grant a permission you do not have.",
+      "For branding open the tenant/community logo link, choose the exact scope, upload a PNG or JPG of no more than 2 MB, and Save logo. Refresh and verify the selected scope.",
+      "Use Assigned services to inspect the Duranki assignment. Ask the platform administrator to change pricing or assignment; tenant staff do not configure products.",
+      "For community communications use only the scoped community page. Confirm the recipient group before posting and check the message in that community, not another."
+    ],
+    "exceptions": [
+      "An empty tenant list means no assigned workspace, not permission to create a replacement tenant.",
+      "Do not use another account password or role to bypass an access denial.",
+      "A logo save is not a service enablement or community registration."
+    ],
+    "result": "Membership, permissions or branding is visible in the selected scope after refresh.",
+    "sources": [
+      "frontend/public/tenant-access.js",
+      "frontend/public/branding.js",
+      "backend/src/tenant-access.js",
+      "backend/src/community-registration.js"
+    ]
+  },
+  "learning": {
+    "role": "Member for lessons; authorised programme/training administrator for editing",
+    "route": "/dashboard/trader-training",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Choose Study modules or Grant milestones. These are different learning workflows; do not infer a cash disbursement from a study score.",
+      "Study modules: select the tenant. My learning shows the member course; Manage modules and Learner results appear only for authorised managers.",
+      "Manager: use New module or Add starter drafts. Review lesson content and assessment before publishing; starter drafts are unpublished.",
+      "Member: open the available module, read the lesson, answer its questions and submit. Read the actual feedback; do not repeatedly submit just to force completion.",
+      "Grant programme administrator: choose the community and Create five-module draft. Edit programme name, lesson titles/content, grant amounts and quiz questions with correct-answer numbers.",
+      "Use Save draft during preparation. Verify all five modules before Publish programme. Published lessons and funding amounts become read-only in this editor.",
+      "Member: complete available modules in sequence. Grant milestone quizzes require 100%. A failed quiz leaves the next module locked; review and retry.",
+      "Administrator: review Grant eligibility register and export only to an approved private location. An eligible amount is not a wallet payment; use Grant Distribution separately.",
+      "General education/EduU is not a verified connected training provider. Do not promise accreditation or payment fulfilment from the catalogue entry."
+    ],
+    "exceptions": [
+      "No programme: request a published programme for the member community.",
+      "A blocked service or expired subscription must be resolved through normal access/payment flow.",
+      "Do not place learner result CSVs in this SOP library."
+    ],
+    "result": "Learning progress is saved in its correct workflow; eligible grants remain distinct from paid grants.",
+    "sources": [
+      "frontend/public/study-modules.js",
+      "frontend/public/trader-training.js",
+      "backend/src/trader-training.js",
+      "backend/src/study-modules.js"
+    ]
+  },
+  "market": {
+    "role": "Member with configured Buy and Sell access; Duranki admin for commission",
+    "route": "Member dashboard > Buy and Sell",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Open Buy and Sell from the assigned member service. Check community context and any access price before entering.",
+      "Seller: create a listing using the listing form. Enter accurate product details, category, price and location; upload only authorised images and submit once.",
+      "Confirm the listing appears in the fetched catalogue. To change a listing, use the own-listing edit controls and verify the updated result after refresh.",
+      "Buyer: open the intended listing and start its conversation. Check the listing and recipient before sending a message; do not expose private documents in chat.",
+      "Marketplace payment-request UI is not a wholesale wallet checkout. Its service includes local observable records; do not accept that UI alone as proof of bank settlement.",
+      "Platform admin: configure the sales commission rate on Service pricing. Check the example calculated on sale price, not profit. Save commission separately from monthly access prices.",
+      "Complete payment and delivery only through an independently approved operational process. The current commission configuration does not collect fees automatically."
+    ],
+    "exceptions": [
+      "If the seller/payment outcome cannot be verified, stop the sale rather than mark it paid.",
+      "Do not use Wholesale Ordering receipts to reconcile an unrelated marketplace purchase."
+    ],
+    "result": "Listing/conversation changes may be server-backed; automated sale settlement/commission is not asserted.",
+    "sources": [
+      "frontend/src/app/features/buy-sell/services/buy-sell.service.ts",
+      "frontend/src/app/features/buy-sell/services/buy-sell-chat.service.ts",
+      "frontend/src/app/features/buy-sell/services/buy-sell-payment.service.ts",
+      "backend/src/sales-commission.js"
+    ]
+  },
+  "jobs": {
+    "role": "Member with assigned Job Search service",
+    "route": "Member dashboard > Job Search",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Open Job Search and inspect available listings. Verify employer, work details and location before contacting anyone.",
+      "Poster: use the new-job form to publish the required job details. Verify the listing appears after reload; edit only listings you own.",
+      "Applicant: use application/chat controls only for synthetic demonstrations until persistent application and message storage is integrated. Those services currently keep records in frontend memory.",
+      "Do not describe a displayed local application status as a submitted employer application. Arrange actual hiring communications using the approved external recruitment process.",
+      "Do not pay through the demonstration job-payment request as though it were a verified payroll settlement. Report implementation gaps with synthetic evidence."
+    ],
+    "exceptions": [
+      "Never request an upfront fee from a job seeker using the demonstration flow.",
+      "A refreshed page may lose in-memory application/chat/payment state; do not use it as an employment record."
+    ],
+    "result": "Job catalogue can be reviewed; applications/chat/payments remain restricted from reliance as a production hiring system.",
+    "sources": [
+      "frontend/src/app/features/job-search/services/job-listing.service.ts",
+      "frontend/src/app/features/job-search/services/job-application.service.ts",
+      "frontend/src/app/features/job-search/services/job-chat.service.ts",
+      "frontend/src/app/features/job-search/services/job-payment.service.ts"
+    ]
+  },
+  "transport": {
+    "role": "Subscribed member/driver for Catch a Ride; service administrator for availability",
+    "route": "Member dashboard > Catch a Ride",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Choose Catch a Ride, not Deliveries. Their subscriptions are separate even though the historical ride billing code is deliveries.",
+      "Driver: use the ride-offer controls to enter your route and current availability. Verify your own offer in the fetched view.",
+      "Passenger: browse available lifts, select the intended offer and submit the ride request with the requested journey details.",
+      "Review incoming/outgoing requests. The owner of the relevant request or offer must use the permitted acceptance/status controls; verify the returned status.",
+      "Arrange the journey only after confirming driver, vehicle and route through the approved safety process. Ride matching does not establish live financial settlement.",
+      "Parcel Deliveries currently has separate subscription/access configuration, not a completed booking/tracking workflow. Stop at the service readiness notice; do not create a ride as a substitute parcel booking."
+    ],
+    "exceptions": [
+      "Unmatched or cancelled requests are not confirmed trips.",
+      "An unavailable payment or provider integration must not be bypassed with a fake settled status."
+    ],
+    "result": "Ride request/offer status is recorded; parcel delivery booking is not claimed.",
+    "sources": [
+      "frontend/src/app/features/catch-a-ride/services/catch-a-ride.service.ts",
+      "backend/src/ride-security.js",
+      "frontend/public/member-service-catalogue.js"
+    ]
+  },
+  "utilities": {
+    "role": "Platform service owner; member only for non-live inspection",
+    "route": "Member dashboard > VAS / Airtime / Utilities",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Check the service readiness notice before entering a number or meter. Provider fulfilment is not connected in the current catalogue.",
+      "Restrict airtime/data/electricity screens to synthetic demonstrations. Do not use a real phone, meter, payment card or customer wallet.",
+      "For a demo choose the product/provider and enter synthetic recipient or meter details; inspect the quote and validation without promising delivery.",
+      "Treat a locally generated success/token as demonstration data, not airtime delivery or a usable electricity token.",
+      "For live enablement obtain provider credentials privately, implement verified fulfilment and reversal handling, test the provider sandbox and obtain explicit release approval before accepting money."
+    ],
+    "exceptions": [
+      "Beneficiaries and purchases in the inspected frontend services are local records.",
+      "Do not send demonstration tokens to customers or mark failed fulfilment successful."
+    ],
+    "result": "Service stays unavailable for real fulfilment until the verified integration exists.",
+    "sources": [
+      "frontend/src/app/features/vas/services/airtime-data.service.ts",
+      "frontend/src/app/features/vas/services/electricity.service.ts",
+      "frontend/src/app/features/vas/services/beneficiary.service.ts",
+      "frontend/public/member-service-catalogue.js"
+    ]
+  },
+  "connectivity": {
+    "role": "Platform service owner; member browsing available catalogue",
+    "route": "Member dashboard > Vuma Force or Internet",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Open the assigned connectivity product and read its current readiness. The Vuma static page redirects into the member Vuma service.",
+      "Do not treat an enabled catalogue price as proof that coverage, installation or activation is connected.",
+      "Collect only a non-sensitive support request through approved channels if a member needs connectivity. Do not charge for an unverified activation.",
+      "Before live operation, verify the provider coverage and ordering contract, sandbox success/failure and order-status reconciliation. Keep Internet and Vuma assignments distinct."
+    ],
+    "exceptions": [
+      "A pending provider connection cannot be repaired by creating a fake activated order.",
+      "Do not publish provider credentials in tickets or SOPs."
+    ],
+    "result": "Member is told the true availability; live ordering remains gated.",
+    "sources": [
+      "frontend/public/member-service-catalogue.js",
+      "frontend/public/vuma-fibre-service.html"
+    ]
+  },
+  "finance-products": {
+    "role": "Duranki service owner and authorised product reviewer",
+    "route": "/dashboard/stepup-boost (historical StepUp Boost); service pricing for other products",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Check Insurance, Loans and POS individually; they are not implemented live financial products in the current member catalogue.",
+      "Keep their availability consistent with readiness. A price or terms document alone does not authorise collection, underwriting or disbursement.",
+      "Do not accept live applications or funds through a placeholder, and do not use funeral premium records as proof of another insurance policy.",
+      "Specify the required provider confirmation, approval, reversal and reconciliation contract before implementation. Test with synthetic data and obtain product/release approval before activation.",
+      "StepUp Boost: Platform Admin opens StepUp Boost history, searches by name or source member number, and opens View history. Include members without loan history when reviewing the complete source user directory. Tenant staff do not receive blanket access.",
+      "A member with a unique verified account link opens StepUp Boost history from My dashboard. The server rechecks the identity link on each request; unmatched or changed identities require administrator review and never a password reset or guessed link.",
+      "Read the backup date and review flags. Compare loan applications, Boost statuses, payments of every status, repayment records, wallet entries, schedules and contract references. Wallet entries can mirror payments; do not add them together or infer outstanding debt from these lists.",
+      "All outstanding balances remain Needs reconciliation. No collections, wallet deductions, card charges, new lending or history edits are available in this workspace. Keep the original source backup and orphan records for private investigation. The read-only ledger view also includes loan-labelled credits and unallocated Boost entries from the immutable archive; these may mirror payment rows and do not reduce debt.",
+      "An operator importing locally first verifies the source checksum and isolated restore, exports only allowlisted fields privately, runs import-stepup-history.mjs with --check, and reviews mapping counts. --apply creates additive historical tables and a private pre-import platform snapshot; it never overwrites account, wallet or subscription records. Verify an unchanged repeat import before completion.",
+      "For reconciliation run backend/scripts/reconcile-stepup-history.mjs with the private archive directory and local runtime configuration. It uses a read-only transaction, checks archive integrity and writes private HTML/JSON reports outside source control. Check both original import references for unmatched accounts; documented provenance does not authorise reactivating an inactive account, resolving duplicate phones or changing credentials.",
+      "For each loan obtain the approved signed terms, confirmed disbursement, agreed currency and provider settlement references allocated to that loan. Do not allocate by date, member name, description or a coincidentally equal numeric ID. A missing repayment schedule is unknown, not a zero balance. Keep unresolved loans flagged and collections disabled until separately approved reconciliation evidence exists.",
+      "An operator first rehearses an explicitly reviewed two-account link in an isolated database. Follow docs/ACCOUNT_IDENTITY_LINKS.md: retain both accounts and every source record, designate one primary, keep the historical account inactive, and keep collections disabled. Test canonical login, original-owner billing and both source histories. A successful rehearsal does not authorise a working-database change or account activation. Applying locally requires separate explicit approval, a fresh restore-verified backup, original-table hash verification and only the local API restart. Account activation remains separately controlled."
+    ],
+    "exceptions": [
+      "No loan approval, insurance guarantee or merchant acquiring settlement may be inferred from a screen.",
+      "Do not manually credit a wallet to simulate a product payout.",
+      "A missing/ambiguous identity, duplicate payment reference, unsupported currency, conflicting approval, missing schedule or orphan source record requires reconciliation. Do not treat an unlinked account as deleted or a pending application as funded.",
+      "A newer source batch requires a reviewed cutover; the importer refuses to replace existing history. A 503 or missing account link is not permission to weaken authentication or collect money."
+    ],
+    "result": "Unavailable products remain blocked; implementation work is recorded separately from member operations.",
+    "sources": [
+      "frontend/public/member-service-catalogue.js",
+      "backend/test/member-loans.test.js",
+      "backend/src/stepup-history.js",
+      "backend/src/stepup-api.js",
+      "backend/scripts/import-stepup-history.mjs",
+      "backend/integration/stepup-history.test.js",
+      "backend/scripts/reconcile-stepup-history.mjs",
+      "backend/src/stepup-reconciliation.js",
+      "backend/test/stepup-reconciliation.test.js",
+      "backend/src/account-identity-links.js",
+      "backend/test/account-identity-links.test.js",
+      "docs/ACCOUNT_IDENTITY_LINKS.md"
+    ]
+  },
+  "business": {
+    "role": "Duranki service owner",
+    "route": "Service pricing > Business Services / Projects",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Inspect the assigned product and current readiness. Both are catalogue placeholders.",
+      "For a real request, use the approved support channel and state that this platform workflow is not implemented.",
+      "Before enabling, define request inputs, assigned staff, milestones, evidence and completion rules for each service.",
+      "Implement and test those rules in isolation, then obtain approval. Do not show a placeholder as a delivered business service."
+    ],
+    "exceptions": [
+      "Do not create placeholder completion/payment records for reporting."
+    ],
+    "result": "No operational claim is made for an unfinished product.",
+    "sources": [
+      "frontend/public/member-service-catalogue.js"
+    ]
+  },
+  "referrals": {
+    "role": "Referring member and authenticated recipient",
+    "route": "Member dashboard > Referral",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Review referral availability before inviting anyone. Automated rewards and recurring payouts are not connected.",
+      "Enter only the intended consenting recipient details. Verify the destination telephone number before creating a referral.",
+      "Recipient: review the pending referral under your own account and accept or decline it. The server matches the authenticated recipient telephone and rejects ambiguous ownership.",
+      "Once answered, the opposite decision cannot overwrite the previous answer. Report a mistaken answer to support rather than creating duplicate identities.",
+      "Do not promise or manually post a wallet reward. Define and approve a reward policy and payment integration before distributing rewards."
+    ],
+    "exceptions": [
+      "A matching number on multiple active accounts requires identity reconciliation.",
+      "Acceptance of a referral is not a payable reward."
+    ],
+    "result": "Pending referral becomes accepted or declined by its authenticated recipient; no automatic reward asserted.",
+    "sources": [
+      "backend/src/referral-security.js",
+      "frontend/public/member-service-catalogue.js"
+    ]
+  },
+  "property": {
+    "role": "Member with Keytcha Properties access",
+    "route": "Member dashboard > Keytcha Properties",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Open the property catalogue and select the intended listing. Inspect location, listing type, price and poster details.",
+      "Owner/authorised agent: use the listing form, enter accurate property details and submit. Verify the saved listing after refreshing.",
+      "Edit only your own listing through its update controls. Ensure stale details are corrected before inviting enquiries.",
+      "Use the listing conversation to contact the appropriate party; review recipient and message before sending.",
+      "Verify ownership/authority and viewing arrangements through approved checks. The listing/conversation API is not deposit escrow or verified transfer of property."
+    ],
+    "exceptions": [
+      "Do not infer seller ownership or bank settlement from a listing status.",
+      "Keep identity, banking and signed agreement records in approved secure storage."
+    ],
+    "result": "A scoped listing/enquiry is stored; no property transaction guarantee is implied.",
+    "sources": [
+      "frontend/src/app/features/keytcha-properties/services/keytcha-properties.service.ts"
+    ]
+  },
+  "kzncc": {
+    "role": "Assigned KZNCC User, KZNCC Admin or subscribed member",
+    "route": "/dashboard/kzncc-admin",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Sign in and use the role switcher for your actual assigned role. Member KZNCC access is different from staff/admin privileges.",
+      "Member: read announcements, messages and events, but verify any notice against an official communication before relying on it: inspected content services include predefined/local records.",
+      "KZNCC User: the announcements/messages/events editor supports local editing; do not use it as proof a council-wide message was delivered.",
+      "KZNCC Admin: use Users to create/remove an authorised KZNCC account through the server-backed directory. Check identity and role before saving; do not remove real users during tests.",
+      "Church, communication and event controls include demo/local behaviour. Do not interpret Add Church, Send now or Create Event alone as persistent official operations.",
+      "KZNCC revenue wallet summaries currently reject use until a reconciled financial ledger is connected. Do not interpret a missing summary as zero income. Request payout is not proof of a bank transfer; use the approved finance process."
+    ],
+    "exceptions": [
+      "Do not publish demonstration notices as official council communications.",
+      "Sensitive account deletion requires explicit authorisation and a verified target."
+    ],
+    "result": "Account-management operations are separated from prototype communication/event and payout surfaces.",
+    "sources": [
+      "frontend/src/app/features/kzncc/services/kzncc.service.ts",
+      "frontend/src/app/features/kzncc-admin/services/kzncc-admin.service.ts",
+      "frontend/src/app/features/kzncc-admin/services/kzncc-communication.service.ts",
+      "frontend/src/app/features/kzncc-admin/services/kzncc-event.service.ts"
+    ]
+  },
+  "heritage": {
+    "role": "Member with Heritage membership and tree rights; assigned verifier for verification",
+    "route": "/dashboard/heritage",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Select community, then Join Heritage if required and available. Select the correct family tree or Create family tree from your profile.",
+      "Choose Add person, enter full name and known birth/death dates, set privacy and notes, then Check for duplicates.",
+      "If the person is genuinely distinct from a matching record, give the required reason before Save person. Do not manufacture evidence or duplicate a profile.",
+      "Select a person to inspect Family records. Use Edit profile only within your rights; use Find person/zoom/fit to navigate without changing records.",
+      "For Relationships select From, relationship, To and Kind. Review the intended relation before adding. Use Find relationship for an existing pair.",
+      "Use Invite to claim for the correct registered telephone. The recipient uses the invitation code to Claim my profile; do not impersonate the recipient.",
+      "Only authorised verifiers record verification status and evidence/source references. Leadership and succession records require accurate title/office, parties and dates.",
+      "Upload supporting documents only through authorised controls. Keep private family information and invitation codes out of public exports and this library."
+    ],
+    "exceptions": [
+      "Missing tree rights or service access: stop rather than choosing another family identity.",
+      "A genealogical record or leadership entry is not independent proof of legal status."
+    ],
+    "result": "Permitted tree updates and evidence are visible within authorised scope; privacy remains enforced.",
+    "sources": [
+      "frontend/public/heritage.html",
+      "frontend/public/heritage.js",
+      "backend/src/mysql-heritage-api.js"
+    ]
+  },
+  "agreements": {
+    "role": "Member; provider user/admin with an active scoped provider grant",
+    "route": "/dashboard/service-provider-user",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Member acceptance: read the relevant terms in the service workflow before accepting; record acceptance through the application, not by opening an HTML file.",
+      "Provider: open the workspace and Refresh access. Check the assigned provider/tenant/member grant before accessing documents.",
+      "Use Member documents to download only a document available under that grant. Confirm the member and file purpose before opening.",
+      "Use Add a document only for the selected member and allowed document type. Wait for the upload response and refreshed list; a queued upload is not a completed record.",
+      "If access changes or expires, stop and refresh; do not reuse previously copied download links.",
+      "Billing and invoices and Provider reporting are explicitly Not connected in this workspace. Use the separate approved finance workflow.",
+      "Workforce contracts from worker to CEO are not established by these service-acceptance templates. Request a reviewed role-specific template and approval/countersignature design before issuing an employment/contractor agreement."
+    ],
+    "exceptions": [
+      "No provider access assigned means a platform owner must review the grant.",
+      "Downloaded records are private; do not save them into the SOP library.",
+      "Terms pages are reference documents, not a claim of legal review."
+    ],
+    "result": "Authorised uploads/downloads and acceptance evidence remain separate from unimplemented provider billing and workforce contracts.",
+    "sources": [
+      "frontend/src/app/features/service-provider/service-provider-dashboard/service-provider-dashboard.component.html",
+      "backend/src/provider-security.js",
+      "backend/src/legal-agreements.js"
+    ]
+  },
+  "accounts": {
+    "role": "Accountant or platform admin; separately authorised Treasury staff",
+    "route": "/dashboard/accounting",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Choose the correct entity and reporting period. Review ledger totals and statements against actual posted records; missing comparisons are not zero verified income.",
+      "Create the active entity short code before importing employees or recording a scoped payment. DUR is reserved for the platform.",
+      "For Employees & payroll, use the provided CSV template. Check employee number uniqueness per entity, required amounts and preview; upload at most 500 valid rows. This is an employer cost register, not an executed payroll run.",
+      "Make payments, invoice posting and reconciliation are currently blocked by the accounting API with an unconnected-operation response. Do not use those controls to record a real payment; use the authorised external process and the separate Treasury workflow where appropriate.",
+      "New journal entry is also not connected to verified posting. Do not submit it as a real journal. General ledger/report views may be inspected; export only authorised existing records to a private destination.",
+      "In Treasury, record only a confirmed receipt with its actual bank/gateway reference and received date; choose the correct community and stakeholder.",
+      "Select unallocated receipts and Create payment from selection. A different authorised approver approves a draft. Export instruction is not settlement.",
+      "After external settlement, use Reconcile with the real bank transaction reference and date. Review Audit trail and receipt/payment statuses.",
+      "For Community reports, select the community/date range and Refresh report. Filter member/service data before downloading the relevant CSV; read Reporting coverage limits."
+    ],
+    "exceptions": [
+      "Do not approve your own Treasury draft or record a speculative receipt.",
+      "A journal, instruction export or Mark paid action does not itself transfer funds.",
+      "Do not put salary lists, bank references or member reports in SOP folders."
+    ],
+    "result": "Finance records are reconciled to external evidence and tenant-scoped reports; no automatic banking is implied.",
+    "sources": [
+      "backend/src/accounting-api.js",
+      "frontend/src/app/features/accounting/accounting-dashboard.component.html",
+      "frontend/public/treasury.js",
+      "frontend/public/community-reports.html"
+    ]
+  },
+  "experience": {
+    "role": "Signed-in member or assigned dashboard role",
+    "route": "/dashboard/member",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Sign in, complete MFA if required and verify the displayed account, role and community.",
+      "Use the role switcher only for assigned roles. Community membership can change the default member landing page.",
+      "Use Language / Ulimi to select English or isiZulu and verify the preference after navigating. Do not assume every prototype screen is translated.",
+      "Use My Profile to review or correct your own permitted contact details. Do not alter another member through this screen.",
+      "Open configured service cards. A missing service should be checked against Duranki assignment, readiness and price rather than forced through a hidden route.",
+      "Open My payments for subscriptions; a displayed monthly total is not a receipt or proof of live cover.",
+      "After a sensitive task, sign out, especially on a shared device. Check that returning to a protected view requires authentication."
+    ],
+    "exceptions": [
+      "A role/navigation label is not server permission.",
+      "If community or identity is wrong, stop before changing records."
+    ],
+    "result": "The correct account, role, language and scoped services are used for subsequent procedures.",
+    "sources": [
+      "frontend/src/app/dashboard.component.ts",
+      "frontend/src/app/app.routes.ts",
+      "backend/src/language-preferences.js"
+    ]
+  },
+  "runtime": {
+    "role": "Authorised local developer/release operator",
+    "route": "Repository scripts and local app",
+    "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
+    "steps": [
+      "Identify the original application checkout and its current changes. Do not substitute duranki-separated, overwrite .env, regenerate keys or reset databases.",
+      "For a local issue, inspect read-only readiness and sanitised error output first. Verify which process owns the app port before restarting only that app.",
+      "Run focused tests with synthetic fixtures. Database integration suites require a separate disposable test database; never point them at the working user database.",
+      "For a release candidate run the production frontend build and static route checks. Match Linux Node 22 and stock Apache packaging for routing/build changes.",
+      "Before an approved migration/import, verify a private backup and test restore in isolation. A successful file copy alone is not restore evidence.",
+      "Release only on explicit request to the confirmed Inkolo-connect main destination. Review the exact outgoing diff for secrets, private records and automation changes.",
+      "After an approved dev deployment, check workflow result, public routes, API health, exact-origin policy and an authorised login journey. Production promotion is separate.",
+      "On failure preserve evidence and stop unsafe retries. Use the reviewed rollback artifact/procedure; do not drop data or change unrelated server services.",
+      "Update the affected source SOPs, publish to D:, verify sync and links, and preserve history."
+    ],
+    "exceptions": [
+      "No unattended deployment or automatic database reset is authorised by this SOP.",
+      "Report blocked, failed and untested checks separately."
+    ],
+    "result": "Test/release evidence identifies the actual artifact and environment without endangering data.",
+    "sources": [
+      "backend/src/database-readiness.js",
+      "backend/src/mysql-platform-store.js",
+      "frontend/scripts/static-routes.mjs",
+      "docs/services/README.md"
+    ]
+  }
+}

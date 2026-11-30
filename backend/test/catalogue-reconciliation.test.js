@@ -23,6 +23,22 @@ test('grouped service names do not silently enable other products or create dupl
   assert.deepEqual(scopedMemberCatalogue(cards,{serviceCodes:['airtime','utilities','internet']}).map(c=>c.canonicalCode),['airtime','utilities','internet']);
   assert.equal(scopedMemberCatalogue(cards,{serviceCodes:['marketplace','build-up-balance']}).length,1);
 });
+test('legacy ride agreements and independent delivery pricing and assignments',()=>{
+  const ride='deliveries', parcel='parcel-deliveries', community={id:'c',tenantId:'t'};
+  const membership={userId:'1',serviceCode:'catch-a-ride',planCode:'free',amountCents:0,status:'active'};
+  const state={serviceSubscriptions:[structuredClone(membership)],servicePricing:{[ride]:{mode:'free',amountCents:0},[parcel]:{mode:'paid',amountCents:1700}},durankiServiceAssignments:{t:{serviceCodes:[ride]}}};
+  const cards=reconcileMemberCatalogue([],Object.keys(state.servicePricing).map(code=>({code,name:serviceCatalogue[code],...state.servicePricing[code],checkoutReady:true})));
+  assert.deepEqual(cards.map(s=>[s.code,s.name,s.plans[0].price]),[['catch-a-ride','Catch a Ride','Free'],[parcel,'Deliveries','R17.00 / month']]);
+  for(const [allowed,denied] of [[ride,parcel],[parcel,'catch-a-ride']]){
+    state.durankiServiceAssignments.t.serviceCodes=[allowed];
+    assert.deepEqual(scopedMemberCatalogue(cards,state.durankiServiceAssignments.t,true).map(s=>s.canonicalCode),[allowed]);
+    assert.equal(configuredSubscriptionPlan(state,denied,'configured-free',community).error,403);
+  }
+  assert.equal(configuredSubscriptionPlan(state,parcel,'configured-free',community).error,400);
+  state.servicePricing[parcel]={mode:'free',amountCents:0};
+  assert.equal(configuredSubscriptionPlan(state,parcel,'configured-free',community).label,'Deliveries access');
+  assert.deepEqual(state.serviceSubscriptions,[membership]);
+});
 test('custom enabled services remain visible but cannot subscribe',()=>{
   const cards=scopedMemberCatalogue([],{serviceCodes:['custom-service']});
   assert.equal(cards.length,1);assert.equal(cards[0].catalogueStatus,'Not yet implemented');assert.equal(cards[0].catalogueBlocked,true);
@@ -34,7 +50,7 @@ test('readiness separates free, unconfigured, paid and unfinished services witho
   assert.equal(build('jobs','unconfigured').plans.length,0);
   assert.equal(build('jobs','paid').catalogueStatus,'Payment setup required');
   assert.equal(build('vas-services','free').catalogueStatus,'Provider connection required');
-  assert.equal(build('loans','free').catalogueStatus,'Not yet implemented');
+  assert.equal(build('loans','free').catalogueStatus,'Historical review only');
 });
 test('pricing failure never makes a service available',()=>{
   assert.ok(reconcileMemberCatalogue([],rows,false).every(c=>c.catalogueBlocked));

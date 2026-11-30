@@ -29,7 +29,7 @@ test('does not invent unreadable fields or override an explicitly invalid date',
   assert.equal(result.dateOfBirth,'');assert.equal(result.gender,'');assert.equal(result.lastName,'');
 });
 
-test('derives missing date only from checksum-valid synthetic ID and keeps gender explicit', () => {
+test('derives date and gender only from a checksum-valid synthetic ID', () => {
   const prefix = '900101500908';
   const sum = [...prefix].reduce((total,digit,index) => {
     const n = Number(digit) * (index % 2 ? 2 : 1);
@@ -38,8 +38,27 @@ test('derives missing date only from checksum-valid synthetic ID and keeps gende
   const id = prefix + ((10 - sum % 10) % 10);
   const fields = parseIdentityText(`Identity Number: ${id}`);
   assert.equal(fields.dateOfBirth,'1990-01-01');
-  assert.equal(fields.gender,'');
+  assert.equal(fields.gender,'male');
   assert.equal(parseIdentityText(`Identity Number: ${prefix}${(Number(id[12])+1)%10}`).dateOfBirth,'');
+});
+
+function syntheticId(prefix){
+  const sum=[...prefix].reduce((total,digit,index)=>{const n=Number(digit)*(index%2?2:1);return total+(n>9?n-9:n)},0);
+  return prefix+((10-sum%10)%10);
+}
+test('encoded gender handles both ranges and rejects invalid dates and checksums',()=>{
+  for(const [sequence,gender] of [['0000','female'],['4999','female'],['5000','male'],['9999','male']]){
+    const id=syntheticId('900101'+sequence+'08');
+    assert.equal(parseIdentityText(`ID Number: ${id}\nSex: unclear`).gender,gender);
+    assert.equal(parseIdentityText(`ID Number: ${id.slice(0,12)}${(Number(id[12])+1)%10}`).gender,'');
+  }
+  assert.equal(parseIdentityText(`ID Number: ${syntheticId('900231500908')}`).gender,'');
+});
+test('reads common OCR label substitutions without guessing missing names',()=>{
+  const result=parseIdentityText('Surnarne:\nSAMPLE\nNarnes:\nEXAMPLE PERSON\nNationality\nRSA');
+  assert.equal(result.lastName,'SAMPLE');assert.equal(result.firstName,'EXAMPLE PERSON');
+  assert.equal(parseIdentityText('Given names: EXAMPLE PERSON').firstName,'EXAMPLE PERSON');
+  assert.equal(parseIdentityText('Names\nNationality\nRSA').firstName,'');
 });
 
 test('reads punctuation noise around smart-card labels', () => {

@@ -1,0 +1,560 @@
+{
+  "stepup-history.html": {
+    "title": "StepUp Boost historical review",
+    "role": "Platform Admin or verified linked member",
+    "services": ["finance-products"],
+    "steps": [
+      "Open /dashboard/stepup-boost. Check the source backup date and Collections disabled banner.",
+      "Platform Admin can search source users and select View history; members can only view their verified linked account. Include members without loan history to inspect the complete source user directory.",
+      "Compare the recorded applications, payments, repayments, ledger entries and contract references. Additional loan-labelled credits and Boost entries are displayed as unallocated evidence. Resolve review flags outside this read-only pilot with authorised evidence; do not combine wallet mirrors and payment records or infer a balance.",
+      "For a separately approved read-only identity link, use the primary account. Preserved membership and subscription tables show each source account and original record separately. They do not create new subscriptions, sum balances or enable collections. An inactive account stays inactive.",
+      "No collections, record editing or new lending are available. If data is unavailable or the account link fails, stop and request review without changing credentials or retrying payment."
+    ],
+    "exceptions": ["Outstanding amounts are unverified; the workspace does not calculate a collectible balance."],
+    "result": "Historical evidence is visible without modifying members, wallets, repayment history or subscriptions."
+  },
+  "/login": {
+    "title": "Login and registration",
+    "role": "Visitor / registered account",
+    "services": [
+      "identity"
+    ],
+    "steps": [
+      "Select Language / Ulimi and choose Member login or Register.",
+      "Member login: enter the registered telephone number and password, then Continue. Follow MFA when requested.",
+      "Forgot password: use the registered WhatsApp number, enter the six-digit code within 10 minutes, enter and confirm a password of at least 15 characters, then sign in again. A new code replaces the old one. Rate limits, expiry, unavailable service or administrative review must not be bypassed.",
+      "Register: review uploaded ID extraction and required personal/contact fields; correct OCR mistakes before submission. Do not use real identity documents in automated tests.",
+      "Choose your community from the available directory, checking its tenant name, or choose to join later. Only active/configured communities are offered. Community selection does not pay subscription fees or grant staff roles.",
+      "An incorrect credential message requires checking the account details; Service temporarily unavailable requires an availability investigation, not guessing more passwords.",
+      "After login verify the displayed account and destination role/community. Sign out if it is not the intended account."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/dashboard": {
+    "title": "Dashboard landing redirect",
+    "role": "Signed-in account",
+    "services": [
+      "experience"
+    ],
+    "steps": [
+      "Open the normal dashboard link after authentication. This route redirects toward the member dashboard; it has no separate settings form.",
+      "If community landing selects a joined community, verify the community name. Use the role switcher for another assigned workspace."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/dashboard/member": {
+    "title": "Member dashboard",
+    "role": "Member",
+    "services": [
+      "experience",
+      "wallet",
+      "subscriptions"
+    ],
+    "steps": [
+      "Check displayed name, current role and selected community. Use My Profile for your own contact details and Language / Ulimi for the saved language.",
+      "Review available services. Missing/unconfigured services must be reviewed by Duranki rather than opened by guessing URLs.",
+      "Choose Community for the community dashboard. Use the separate Pay membership button only when a fee is due.",
+      "Open the intended service and follow its procedure before confirming any price or transaction.",
+      "Review monthly totals alongside actual paid-through periods and receipts. A monthly total alone does not prove payment, insurance or external fulfilment."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/community": {
+    "title": "Member community dashboard",
+    "role": "Member of the selected community",
+    "services": [
+      "tenancy",
+      "experience"
+    ],
+    "steps": [
+      "Open your joined community from the member dashboard or your default landing page. Verify the communityId context and community name.",
+      "Read community information and available services. Follow only services assigned and ready for that community.",
+      "Ecosa: review Community events, open either poster in a new tab, or download the 2026 district programme PDF. Expand Past district events to read the 12 dated entries. Cultural Swap has no confirmed date or venue; contact the organisers before travelling. These are locally maintained informational notices, not booking or attendance records.",
+      "Use My payments for the membership/payment status; a due fee has a separate payment flow.",
+      "If community communication is available to your role, review its audience before posting. Do not publish another member personal details.",
+      "If access is missing, return to Join a community or ask the tenant administrator to reconcile membership; do not change the query to impersonate another membership."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/dashboard/platform-admin": {
+    "title": "Platform administration",
+    "role": "Platform Admin",
+    "services": [
+      "catalogue",
+      "tenancy",
+      "accounts"
+    ],
+    "steps": [
+      "Use the role switcher to select Platform Admin, then Refresh to load the directory.",
+      "Open the intended tenant from Tenants; confirm its identity before managing users or assignments.",
+      "Open a community under Community reports to inspect scoped reporting.",
+      "Use the navigation links to Service pricing, users, branding, Treasury and other administration areas. Follow the relevant linked SOP before modifying data.",
+      "Never use a demonstration/Not connected screen to create financial or provider records. Do not reset accounts as a routine navigation test."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/dashboard/admin-user": {
+    "title": "Member role and legacy administration",
+    "role": "Admin User subject to server permissions; platform actions require their own authorisation",
+    "services": [
+      "tenancy",
+      "agreements",
+      "accounts"
+    ],
+    "steps": [
+      "Select the intended member from the directory and open their profile. Review Details, Documents and legal evidence only within your permitted scope.",
+      "Use the report builder to choose the authorised report parameters; create and review the report before downloading its CSV privately.",
+      "Edit roles or community-role assignments only after verifying the identity and approved access request. Save and reload to confirm.",
+      "For community branding choose the correct community and Save community branding. Use defaults only when a deliberate branding reset is approved.",
+      "User creation, removal, resetting data and revenue-formula resets are high-impact operations. Do not run them during SOP testing. Require a specific approved target and backup/recovery plan where applicable.",
+      "Server denials remain authoritative even when a control is visible; do not elevate yourself to make a legacy screen work."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/dashboard/pastor": {
+    "title": "Pastor workspace",
+    "role": "Pastor",
+    "services": [
+      "tenancy",
+      "experience"
+    ],
+    "steps": [
+      "Select the assigned Pastor role and verify the displayed account.",
+      "Choose an item from Role navigation. Only items with routes open a working view; Coming soon is not an available operation.",
+      "The leadership wallet-summary calls currently reject use without a connected, reconciled financial ledger. Do not rely on an empty or absent wallet panel as a zero balance.",
+      "Use the authorised community/report workflow for actual records. Do not make a tithe, offering or payout claim from the role shell.",
+      "Return through the role switcher and sign out when finished."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/dashboard/bishop": {
+    "title": "Bishop workspace",
+    "role": "Bishop",
+    "services": [
+      "tenancy",
+      "experience"
+    ],
+    "steps": [
+      "Select the assigned Bishop role and verify the displayed account.",
+      "Choose an item from Role navigation. Only items with routes open a working view; Coming soon is not an available operation.",
+      "The leadership wallet-summary calls currently reject use without a connected, reconciled financial ledger. Do not rely on an empty or absent wallet panel as a zero balance.",
+      "Use the authorised community/report workflow for actual records. Do not make a tithe, offering or payout claim from the role shell.",
+      "Return through the role switcher and sign out when finished."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/dashboard/kzncc-user": {
+    "title": "KZNCC user workspace",
+    "role": "KZNCC User",
+    "services": [
+      "kzncc"
+    ],
+    "steps": [
+      "Choose Announcements, Messages or Events, and inspect the selected entry.",
+      "For a synthetic demonstration use the create/edit form, review title, body/type/date and save once.",
+      "These content services contain predefined/local state. Do not use the success indication as evidence of persisted official publication or delivery.",
+      "Use the approved council communication system for real notices until verified persistent delivery is integrated."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/dashboard/kzncc-admin": {
+    "title": "KZNCC administration",
+    "role": "KZNCC Admin",
+    "services": [
+      "kzncc",
+      "accounts"
+    ],
+    "steps": [
+      "Inspect Overview and the assigned council context. Do not interpret unavailable wallet summaries as reconciled finances.",
+      "Use Users for authorised account creation/removal; verify identity and role before saving. No real deletions during tests.",
+      "Use Churches and Paid revenue to inspect displayed information and its provenance. Add Church, communication and event actions include prototype/local behaviour.",
+      "Do not use Request payout as proof of bank settlement. Follow authorised accounting/Treasury reconciliation.",
+      "For official publications or events, use the approved external process until persistent integration is verified."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/kzncc": {
+    "title": "KZNCC member information",
+    "role": "Authenticated member with applicable access",
+    "services": [
+      "kzncc"
+    ],
+    "steps": [
+      "Open the member KZNCC area and read the selected announcement, message or event.",
+      "The service includes predefined/local content: verify dates and official status before attending an event or acting on a message.",
+      "For corrections contact the assigned council owner; do not edit through an unrelated staff role."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/dashboard/service-provider-admin": {
+    "title": "Service provider workspace",
+    "role": "Service Provider Admin with active provider grant",
+    "services": [
+      "agreements"
+    ],
+    "steps": [
+      "Select the provider role and Refresh access. No provider access assigned means the administrator must review the grant.",
+      "Inspect only the member documents presented by that grant; use Download for the selected file and keep it in authorised private storage.",
+      "If Add a document is available, choose the allowed member/type/file, submit, then verify the response and updated list.",
+      "Use Refresh access after a grant change. Do not reuse a download link after permission is revoked.",
+      "Billing and invoices and Provider reporting are Not connected; they are not wholesale settlement or reporting screens."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/dashboard/service-provider-user": {
+    "title": "Service provider workspace",
+    "role": "Service Provider User with active provider grant",
+    "services": [
+      "agreements"
+    ],
+    "steps": [
+      "Select the provider role and Refresh access. No provider access assigned means the administrator must review the grant.",
+      "Inspect only the member documents presented by that grant; use Download for the selected file and keep it in authorised private storage.",
+      "If Add a document is available, choose the allowed member/type/file, submit, then verify the response and updated list.",
+      "Use Refresh access after a grant change. Do not reuse a download link after permission is revoked.",
+      "Billing and invoices and Provider reporting are Not connected; they are not wholesale settlement or reporting screens."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "/dashboard/accounting": {
+    "title": "Accounting workspace",
+    "role": "Platform Admin or Accountant",
+    "services": [
+      "accounts"
+    ],
+    "steps": [
+      "Select the reporting entity and period before interpreting Overview, statements or the ledger.",
+      "Use Short-code register to identify active entity codes. Create an approved code before a new entity payment or employee import.",
+      "Employees & payroll: download the CSV template, populate approved values, inspect the preview and upload only authorised rows. This registers costs; it does not run bank payroll.",
+      "Money to receive/pay and Invoices are inspection surfaces. Mark paid currently reports that payment verification is not connected and makes no change.",
+      "New journal entry does not have verified server posting. Do not treat the form as a working journal-entry operation or submit real journals.",
+      "Make payments and Movement of funds are blocked by the accounting API; no payment, invoice or reconciliation is recorded by those unconnected operations. Use the approved external process or separate Treasury controls.",
+      "Download report/Export CSV only to private approved storage. Missing integration/comparison notices must remain visible in reporting."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "tenant-access.html": {
+    "title": "Tenant workspace",
+    "role": "Assigned tenant staff",
+    "services": [
+      "tenancy"
+    ],
+    "steps": [
+      "Select the intended tenant. For the legacy Trader Connect tenant, verify the redirected Inkolo workspace.",
+      "Use Overview, Communities or Users & Permissions according to the permissions assigned.",
+      "Add User: enter telephone and required new-account details privately; select minimal permitted access and Save access.",
+      "Edit access: change the selected user permissions/status, save and check the refreshed row.",
+      "Use Assigned services for read-only tenant assignments. Use Grant distribution only with the dedicated permission; do not infer access from general staff role."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "branding.html": {
+    "title": "Tenant and community logos",
+    "role": "Authorised branding manager",
+    "services": [
+      "tenancy",
+      "catalogue"
+    ],
+    "steps": [
+      "Select the exact tenant or community before selecting an image.",
+      "Choose an authorised PNG or JPG no larger than 2 MB. Inspect the preview for the correct organisation.",
+      "Select Save logo, wait for success, then Refresh and verify the same scope.",
+      "Check a member view: service logos take precedence where configured, otherwise the community fallback applies.",
+      "If save fails, retain the existing logo and correct file/scope validation; do not overwrite another organisation logo."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "community-reports.html": {
+    "title": "Community reports",
+    "role": "User authorised to report on selected community",
+    "services": [
+      "accounts"
+    ],
+    "steps": [
+      "Select Community and the payments-from/to dates, then Refresh report.",
+      "Read Payment records and Reporting coverage before interpreting a total.",
+      "Filter Members and services using search, region, town and service status.",
+      "Download payments CSV or members CSV only after confirming the scope and filters.",
+      "Store exported private records outside the SOP library. A missing integration or excluded record class must be stated when sharing a report."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "service-pricing.html": {
+    "title": "Service pricing",
+    "role": "Duranki admin for edits; assigned tenant staff for viewing",
+    "services": [
+      "catalogue"
+    ],
+    "steps": [
+      "Select the required service in the dropdown. Check whether the screen is editable for the current Duranki role.",
+      "Set availability and the relevant subscription or transaction pricing fields. Do not apply a monthly fee to a per-transaction wallet design.",
+      "Review selling price, cost and applicable shares; save and refresh to verify.",
+      "For funeral cover use Configure funeral cover plans; for marketplace commission use Save commission separately.",
+      "Tenant/community views show effective assigned services, not independent configuration authority."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "funeral-cover.html": {
+    "title": "Funeral cover configuration",
+    "role": "Duranki platform administrator",
+    "services": [
+      "funeral"
+    ],
+    "steps": [
+      "Set Cover identity, upload the correct logo or deliberately Remove logo.",
+      "Choose Add plan or edit the existing Single/Family plan, prices and family eligibility/child limit.",
+      "Review member selling price and all enabled plans before Save configuration.",
+      "Reload and verify the saved values. An existing application retains its recorded quote; changing a plan is not a premium debit."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "funeral-application.html": {
+    "title": "Funeral application and premium",
+    "role": "Member in the intended community",
+    "services": [
+      "funeral"
+    ],
+    "steps": [
+      "Choose Single or Family and verify the plan name and monthly selling price.",
+      "Review reused member details. Supply only missing required information; family applicants enter allowed spouse/children and optional IDs/contact as needed.",
+      "Confirm and Submit funeral cover application. This records the application, not the payment or active insurance.",
+      "Pay monthly premium from wallet separately after reviewing the amount. Check the paid-through result.",
+      "Cancel application is not automatic refund or provider cancellation. Escalate policy or payment corrections through authorised review."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "wholesaler-orders.html": {
+    "title": "Trader orders and wholesale administration",
+    "role": "Trader member or authorised Trader Connect administrator",
+    "services": [
+      "wholesale"
+    ],
+    "steps": [
+      "Choose Trader orders or Administration, then verify the community/tenant.",
+      "Trader: inspect shop/subscriber prices, active subscription and ordering weekdays. Enter quantity and review total before Pay from wallet and order.",
+      "Admin: use Supplier setup, Products and discount rules and Supplier login for authorised supplier onboarding; keep login credentials private.",
+      "Under Wholesale dispatch choose two weekdays, create paid batches per supplier and review their invoices.",
+      "Record external settlement reference only after payment. Record total handover quantities accurately; partial delivery is not full receipt.",
+      "Trader: inspect My orders pickup information. After collecting every unit in an order line, choose I received my order. Do not acknowledge a shortage.",
+      "Admin: use the outstanding confirmations and collected count; neither batching nor pickup acknowledgement debits wallets again."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "supplier-catalogue.html": {
+    "title": "Supplier catalogue and pickup",
+    "role": "Supplier login bound to that supplier",
+    "services": [
+      "wholesale"
+    ],
+    "steps": [
+      "Check the supplier name at the top. Enter Product name, Ordering unit, Closing date and Shop/Subscriber prices, then Publish product.",
+      "For bulk upload use the supplied tab-separated template, no more than 100 products and the prescribed headings. Preview your source data before Publish spreadsheet.",
+      "Use My products > Edit to update the intended product. Existing order prices are snapshots, not retroactively repriced.",
+      "Review Bulk orders to pack, including pending paid orders. Schedule pickup using date and full location; this can create the combined paid batch.",
+      "On or after the pickup date, Mark ready for collection. Pack the combined quantities per product.",
+      "Do not act as a trader to confirm collection. Administrative handover and the trader own acknowledgement are separate."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "trader-grants.html": {
+    "title": "Grant distribution",
+    "role": "Trader Connect staff with grants.disburse",
+    "services": [
+      "grants"
+    ],
+    "steps": [
+      "Check Available grant funds and your approved list of recipients.",
+      "Enter the approved round reference and amount per trader; select up to 500 distinct active traders.",
+      "Review selection count and total, then Disburse grant and confirm the summary once.",
+      "Retain the returned GRANT reference. For uncertain responses reuse the same round/recipients/amount; never invent a new round to work around duplication protection.",
+      "Reconcile the fund debit and all recipient credits. Funding eligibility alone does not execute this disbursement."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "trader-training.html": {
+    "title": "Study modules and grant milestones",
+    "role": "Learner; assigned module manager; authorised programme admin",
+    "services": [
+      "learning"
+    ],
+    "steps": [
+      "Select Study modules or Grant milestones; confirm the selected tenant/community.",
+      "My learning: read an available lesson, complete its assessment and inspect feedback. Manager controls appear only to authorised roles.",
+      "Manage modules: create a module or starter drafts, edit and review content, then publish using the available controls.",
+      "Grant milestones admin: Create five-module draft, configure questions, correct answers and grant amounts; Save draft before Publish programme.",
+      "Grant learner: complete each unlocked module at 100% to make the configured amount eligible; eligibility is not a wallet payment.",
+      "Review Learner results or Grant eligibility register within scope. Export only to authorised private storage."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "heritage.html": {
+    "title": "Heritage family records",
+    "role": "Member with tree access; assigned verifier for verification",
+    "services": [
+      "heritage"
+    ],
+    "steps": [
+      "Choose community and family tree. Join Heritage if needed, or Create family tree from your profile.",
+      "Use Add person, Check for duplicates, privacy settings and Save person. Explain any genuinely distinct matching record.",
+      "Select a person to edit permitted fields, invite the registered relative to claim, or upload authorised supporting evidence.",
+      "Add relationships using From/To/type and inspect Find relationship before assuming a connection.",
+      "Only the assigned verifier records verification and evidence; leadership and succession entries require accurate names, titles and dates.",
+      "Use Fit tree, zoom and Find person for navigation. Do not expose private family records or invitation codes."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "treasury.html": {
+    "title": "Treasury receipts and settlement",
+    "role": "Authorised Treasury staff; separate approver",
+    "services": [
+      "accounts"
+    ],
+    "steps": [
+      "Refresh and choose the community/stakeholder/status filters. Read confirmed receipts, payable allocation and settled totals.",
+      "Record confirmed receipt only using an actual bank/gateway reference, amount and received date.",
+      "Select unallocated receipts and Create payment from selection. Confirm the payment queue entry.",
+      "A different authorised approver uses Approve. Cancel draft deliberately releases its receipts.",
+      "Export instruction for an approved payment as the authorised instruction file; exporting does not make the transfer.",
+      "After the actual external transfer, Reconcile with bank reference and settlement date. Check Audit trail.",
+      "Admin Configuration registers community/stakeholder allocation and beneficiary references. Staff access grants/revokes are deliberate security changes, not test actions."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "cycle.html": {
+    "title": "Cycle Pay register, member payments and saved cards",
+    "role": "Member; authorised payment admin for register/request controls",
+    "services": [
+      "cycle-pay",
+      "subscriptions"
+    ],
+    "steps": [
+      "Member: My payment methods supports hosted Add and Replace with explicit consent, masked card display, and Remove with renewal cancellation. No card data is entered in Duranki. Provider configuration and additive storage migration are required.",
+      "If opened as My payments, choose Service subscriptions or Top up wallet and verify the selected community/service/amount.",
+      "For Trader Connect wallet subscription consent to the displayed one-month price, then Pay from wallet. Top-up availability is a separate provider setting.",
+      "For provider checkout, read readiness before continuing and complete only the approved hosted provider flow.",
+      "Admin: check Provider configuration and use Create request with the authorised member/community, amount, unique reference and description.",
+      "Refresh Payment register and inspect status and allocation; export only displayed authorised records privately.",
+      "Do not infer success from a browser redirect. Reconcile the verified provider event before recognising access or funding."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "user-directory.html": {
+    "title": "User directory and profile correction",
+    "role": "Authorised user-directory administrator",
+    "services": [
+      "identity",
+      "tenancy"
+    ],
+    "steps": [
+      "Filter by search, community and status. Use Previous/Next to locate the intended user.",
+      "Open that profile and verify identity using the approved internal process before editing.",
+      "Edit only permitted contact fields, including telephone, address or emergency contacts; review changes and Save changes.",
+      "Reopen the profile to confirm persistence. If uniqueness or authorization rejects a change, stop and resolve the error; do not create a replacement account.",
+      "Do not export or copy personal details into SOPs or tickets. Cancel closes the editor without saving."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "two-factor.html": {
+    "title": "Authenticator sign-in",
+    "role": "Account owner with an active sign-in challenge",
+    "services": [
+      "identity"
+    ],
+    "steps": [
+      "Reach this screen through login. A stale/missing challenge must return to login; do not bypass the page.",
+      "If setup is required, select Set up Google Authenticator, scan the QR privately or enter the manual setup key in your authenticator.",
+      "Enter the current six-digit code or an unused recovery code and choose Verify and continue.",
+      "When recovery codes are issued, store them privately in your password manager, tick the saved confirmation and Continue to dashboard.",
+      "Invalid/expired code: check device time and current code. Never put the QR, key or recovery codes in screenshots or SOPs."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "join-community.html": {
+    "title": "Join a community",
+    "role": "Authenticated member",
+    "services": [
+      "tenancy"
+    ],
+    "steps": [
+      "Choose the intended community from the available list.",
+      "Select Register as a community member once and wait for the response.",
+      "If already joined, use the offered Open link; do not create another account.",
+      "Verify the member landing page/community name. This operation records membership, not settlement of a membership fee."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "service-unavailable.html": {
+    "title": "Unconnected service administration",
+    "role": "Authorised admin viewing a service link",
+    "services": [
+      "catalogue"
+    ],
+    "steps": [
+      "Read Not yet connected. This page has no working service-specific administration controls and changes no records.",
+      "Return to Platform Admin or Service pricing to inspect assignment/readiness.",
+      "Record the missing implementation with the service owner; do not claim a configuration or financial update succeeded.",
+      "Do not log out or reset an account solely because this placeholder appears."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "vuma-fibre-service.html": {
+    "title": "Vuma Force redirect",
+    "role": "Authenticated member",
+    "services": [
+      "connectivity"
+    ],
+    "steps": [
+      "Opening this static page redirects to the member dashboard with service=vuma-fibre.",
+      "Verify the selected member community and read the provider readiness notice.",
+      "Do not interpret navigation or the catalogue logo as an activated fibre order."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  },
+  "terms": {
+    "title": "Service terms reference",
+    "role": "Reader; member accepting within the actual service workflow",
+    "services": [
+      "agreements"
+    ],
+    "steps": [
+      "Read the entire service-specific terms page and verify it is the intended service/version.",
+      "This is a reference document, not a transaction form. Opening, printing or downloading it does not record acceptance.",
+      "Use the actual authenticated registration/service acceptance control if you intend to accept. Retain the application acceptance evidence, not merely a screenshot of the text.",
+      "Raise questions with the authorised document owner before acceptance. Do not alter published terms or treat this SOP as legal advice."
+    ],
+    "exceptions": [],
+    "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
+  }
+}

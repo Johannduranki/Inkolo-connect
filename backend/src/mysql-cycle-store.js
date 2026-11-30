@@ -25,7 +25,9 @@ export class MysqlCycleStore extends MysqlServiceStore {
     const row=await this.request(id);if(!row||row.user_id!==String(userId))fail(404,'Payment request not found.');
     if(row.status!=='PENDING'||row.review_required||row.mode!==config.mode)fail(409,'This request is not available for payment.');
     const payload=JSON.stringify({merchantAccount:config.merchant,timestamp:Math.floor(Date.now()/1000),chargeId:row.id,price:(row.amount_cents/100).toFixed(2),currency:row.currency,description:row.description,customerId:row.user_id,customerCountry:'ZA',customerLocale:'en_ZA',mode:'DEEP_LINK',paymentMethod:'CREDIT_CARD',callbackUrl:config.publicUrl+'/api/cycle/notifications',flowCompletionUrl:config.publicUrl+'/payments/cycle?requestId='+row.id});
-    return {action:config.launchUrl,payload,signature:signCyclePayload(payload,config.paywallKey)};
+    const hosted=JSON.parse(payload);hosted.showPaymentProfiles=true;
+    const signed=JSON.stringify(hosted);
+    return {action:config.launchUrl,payload:signed,signature:signCyclePayload(signed,config.paywallKey)};
   }
   async notify(raw,signature,config){
     if(!validCycleSignature(raw,signature,config.notificationKey))fail(403,'Invalid callback signature.');

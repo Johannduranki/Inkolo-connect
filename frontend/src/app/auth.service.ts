@@ -11,6 +11,7 @@ export interface User {
   lastName: string;
   email: string | null;
   idNumberLast4: string;
+  wholesaleSupplier?: boolean;
   membershipType: 'free' | 'paid' | null;
   roles: UserRole[];
   communityMembershipAccess?: {
@@ -83,13 +84,13 @@ export class AuthService {
     firstName: string,
     lastName: string,
     password: string,
-    identity: { idNumber: string; dateOfBirth: string; gender: string; privacyAccepted: boolean; idDocument: File | null; address?: string; city?: string; region?: string; postalCode?: string; country?: string }
+    identity: { idNumber: string; dateOfBirth: string; gender: string; privacyAccepted: boolean; idDocument: File | null; address?: string; city?: string; region?: string; postalCode?: string; country?: string; communityId?: string }
   ): Observable<LoginResponse> {
     const body = new FormData();
     for (const [key, value] of Object.entries({ telephoneNumber, firstName, lastName, password,
       idNumber: identity.idNumber, dateOfBirth: identity.dateOfBirth, gender: identity.gender,
       address: identity.address || '', city: identity.city || '', region: identity.region || '', postalCode: identity.postalCode || '', country: identity.country || '',
-      privacyAccepted: String(identity.privacyAccepted) })) body.append(key, value);
+      ...(identity.communityId ? {communityId:identity.communityId} : {}), privacyAccepted: String(identity.privacyAccepted) })) body.append(key, value);
     if (identity.idDocument) body.append('idDocument', identity.idDocument);
     return this.http
       .post<LoginResponse>(`${this.apiUrl}/auth/register`, body)

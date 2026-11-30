@@ -40,6 +40,7 @@
         </span>
       }
       <button class="profile-button" type="button" (click)="profileOpen.set(true)">{{ "My Profile" | translate }}</button>
+      @if (hasStepupHistory()) { <a class="profile-button" href="/dashboard/stepup-boost">StepUp Boost history</a> }
       <button class="sign-out" type="button" (click)="logout()">{{ "Sign out" | translate }}</button>
     </div>
   </header>

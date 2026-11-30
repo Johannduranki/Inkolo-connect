@@ -1,4 +1,5 @@
 import express from 'express';
+import {payMonth} from './wallet-checkout.js';
 import {randomUUID} from 'node:crypto';
 import {identityBirthDate} from './identity-birth-date.js';
 import {memberServiceScope,serviceEnabled} from './service-scope.js';
@@ -64,6 +65,7 @@ export function createFuneralApplicationRouter({requireAuth,resolveUser,readStat
   const state=readState(),scope=funeralScope(state,req.auth.sub,req.query.communityId),config=state.funeralCoverConfig;
   res.json({communityId:scope.communityId,member:registeredFuneralMember(state,req.auth.sub),revision:config?.revision||0,name:config?.name||'Funeral Cover',logoUrl:config?.logoUrl||'',plans:(config?.plans||[]).filter(p=>p.enabled).map(p=>({id:p.id,name:p.name,type:p.type,maxChildren:p.maxChildren,includesSpouse:p.includesSpouse,amountCents:p.sellingCents})),application:(state.funeralApplications||[]).find(a=>a.userId===String(req.auth.sub)&&a.communityId===scope.communityId&&a.status==='submitted')||null});
  }catch(e){next(e);}});
+ router.post('/premium',async(req,res,next)=>{try{const id=String(req.auth.sub),b=req.body||{};res.json(await updateState(s=>{const scope=funeralScope(s,id,b.communityId),a=(s.funeralApplications||[]).find(a=>a.id===b.applicationId&&a.userId===id&&a.communityId===scope.communityId&&a.status==='submitted');if(!a)fail(404,'Application unavailable.');if(!['unpaid','wallet_paid'].includes(a.paymentStatus))fail(409,'Existing premium payment requires review.');const r=payMonth(s,id,'funeral:'+a.id,scope.communityId,a.amountCents,{...b,tenantId:scope.tenantId,description:a.plan.name+' funeral premium'});a.paymentStatus='wallet_paid';if(!a.paidUntil||a.paidUntil<r.paidUntil)a.paidUntil=r.paidUntil;return r;}));}catch(e){next(e);}});
  router.post('/',async(req,res,next)=>{try{res.status(201).json(await updateState(s=>submitFuneral(s,req.auth.sub,req.body)));}catch(e){next(e);}});
  router.post('/cancel',async(req,res,next)=>{try{await updateState(s=>{const a=(s.funeralApplications||[]).find(a=>a.id===req.body?.id&&a.userId===String(req.auth.sub)&&a.status==='submitted');if(!a)fail(404,'Application not found.');a.status='cancelled';a.cancelledAt=new Date().toISOString();});res.json({cancelled:true});}catch(e){next(e);}});
  router.use((e,req,res,next)=>e.status?res.status(e.status).json({message:e.message}):next(e));return router;

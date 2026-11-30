@@ -1,4 +1,5 @@
 import {randomUUID,createHmac} from 'node:crypto';
+import {payMonth,traderCheckout} from './wallet-checkout.js';
 import {billingConfig,billingTerms,nextMonth,encrypt,decrypt} from './cycle-billing.js';
 import {canonicalService,serviceCatalogue,effectiveServicePrice,serviceEnabled} from './service-pricing.js';
 import {memberCapabilities} from '../../frontend/public/member-service-catalogue.js';
@@ -25,11 +26,25 @@ export class MysqlCycleBilling {
     const rows=await this.store.all('SELECT id,user_id,tenant_id,community_id,service_code,amount_cents,mode,state,paid_until,cancelled_at,created_at,token IS NOT NULL AS has_profile,price_revision FROM cycle_subscription WHERE user_id IN ('+ids.map(()=>'?').join(',')+') ORDER BY created_at DESC',...ids);
     return rows.map(s=>({...s,...(group?{sourceUserId:s.user_id,consolidationReview:true}:{}),state:s.state==='REVIEW'?'REVIEW':s.paid_until&&s.paid_until<=this.now()?'EXPIRED':s.state,renewalStatus:group?'Account consolidation review - collections disabled':s.cancelled_at?'Cancelled':s.price_revision!==this.price(s.service_code,s)?.revision?'Price changed - renewed consent required':!s.has_profile?'Saved payment profile pending':!this.settings().recurringReady?'Developer configuration required':'Scheduled'}));
   }
-  async active(userId,communityId){if(await this.identityLinks?.forUser(userId))return [];return (await this.list(userId)).filter(s=>s.mode==='live'&&s.paid_until>this.now()&&['ACTIVE','CANCELLED'].includes(s.state)&&(!communityId||s.community_id===communityId)).map(s=>({id:s.id,serviceCode:memberCapabilities[s.service_code]?.native||s.service_code,communityId:s.community_id,tenantId:s.tenant_id,planCode:'configured-monthly',planLabel:serviceCatalogue[s.service_code]+' monthly',amountCents:s.amount_cents,status:'active',subscribedAt:s.created_at,paidUntil:s.paid_until,provider:'cycle'}));}
+  async active(userId,communityId){
+    if(await this.identityLinks?.forUser(userId))return [];
+    const wallet=(this.readState().walletPaidPeriods||[]).filter(r=>r.userId===String(userId)&&!r.serviceCode.startsWith('funeral:')&&r.paidUntil>this.now()&&(!communityId||communityId===r.communityId)).map(r=>({...r,serviceCode:memberCapabilities[r.serviceCode]?.native||r.serviceCode}));return wallet.concat((await this.list(userId)).filter(s=>s.mode==='live'&&s.paid_until>this.now()&&['ACTIVE','CANCELLED'].includes(s.state)&&(!communityId||s.community_id===communityId)).map(s=>({id:s.id,serviceCode:memberCapabilities[s.service_code]?.native||s.service_code,communityId:s.community_id,tenantId:s.tenant_id,planCode:'configured-monthly',planLabel:serviceCatalogue[s.service_code]+' monthly',amountCents:s.amount_cents,status:'active',subscribedAt:s.created_at,paidUntil:s.paid_until,provider:'cycle'})));}
   intent(id){return this.store.get('SELECT * FROM cycle_intent WHERE request_id=?',id);}
   fulfilled(id){return this.store.get('SELECT request_id FROM cycle_fulfilment WHERE request_id=?',id);}
+  async walletMonth(userId,body){
+    await this.identityLinks?.assertWritable(userId);
+    const id=String(userId),c=this.community(id,body.communityId),code=canonicalService(body.serviceCode);
+    if(body.purpose!=='subscription'||!traderCheckout(c)||!Object.hasOwn(serviceCatalogue,code)||memberCapabilities[code]?.issue||!await this.serviceReady(code,c))fail(409,'Service unavailable for wallet checkout.');
+    const prior=await this.list(id);
+    if(prior.some(r=>r.mode==='live'&&canonicalService(r.service_code)===code&&[c.id,...(c.aliases||[])].includes(r.community_id)&&(!r.cancelled_at||r.paid_until>this.now()||!r.paid_until)))fail(409,'Existing Cycle Pay agreement requires review before switching payment methods.');
+    return this.updateState(state=>{const scope=this.community(id,c.id),price=this.price(code,scope);
+      if(!this.enabled(scope,code)||price?.mode!=='paid'||price.revision!==body.priceRevision||body.termsVersion!=='wallet-month-v1')fail(409,'Price or terms changed. Refresh before paying.');
+      if((state.serviceSubscriptions||[]).some(r=>String(r.userId)===id&&canonicalService(r.serviceCode)===code&&r.status==='active'&&(!r.communityId||[scope.id,...(scope.aliases||[])].includes(r.communityId))))fail(409,'Existing subscription already recorded.');
+      return payMonth(state,id,code,scope.id,price.amountCents,{...body,tenantId:scope.tenantId,description:serviceCatalogue[code]+' monthly subscription'},new Date(this.now()));});
+  }
   async start(userId,body){
     await this.identityLinks?.assertWritable(userId);
+    if(body.purpose==='subscription'&&traderCheckout(this.community(userId,body.communityId)))fail(409,'Use wallet checkout for Trader Connect subscriptions.');
     const cfg=this.config(),settings=this.settings();if(!cfg.ready)fail(503,'Cycle Pay is awaiting developer configuration. No payment was taken.');
     const id=String(userId),key=body.idempotencyKey;if(typeof key!=='string'||!/^[a-zA-Z0-9-]{16,100}$/.test(key))fail(400,'A valid payment request key is required.');
     const purpose=body.purpose;if(!['wallet-top-up','subscription'].includes(purpose))fail(400,'Choose a wallet top-up or subscription.');
@@ -98,7 +113,13 @@ export class MysqlCycleBilling {
     if(intent.subscription_id){
       const sub=await this.store.get('SELECT * FROM cycle_subscription WHERE id=?',intent.subscription_id),settings=this.settings();
       const profile=settings.profilePath?.split('.').reduce((v,k)=>Object.hasOwn(v||{},k)?v[k]:undefined,event);
-      const token=typeof profile==='string'&&profile.length>0&&profile.length<=1000&&/^[a-f0-9]{64}$/i.test(settings.tokenKey)?encrypt(profile,settings.tokenKey):sub.token;
+      let token=sub.cancelled_at?null:typeof profile==='string'&&profile.length>0&&profile.length<=1000&&/^[a-f0-9]{64}$/i.test(settings.tokenKey)?encrypt(profile,settings.tokenKey):sub.token;
+      if(token){
+        const fingerprint=createHmac('sha256',settings.tokenKey).update(decrypt(token,settings.tokenKey)).digest('hex');
+        let removed;
+        try{removed=await this.store.get("SELECT id FROM cycle_payment_method WHERE user_id=? AND merchant=? AND mode=? AND fingerprint=? AND state<>'ACTIVE'",row.user_id,this.config().merchant,row.mode,fingerprint);}catch(e){if(e.code!=='ER_NO_SUCH_TABLE')throw e;}
+        if(removed){token=null;sub.cancelled_at=this.now();await this.store.run('UPDATE cycle_subscription SET cancelled_at=? WHERE id=?',sub.cancelled_at,sub.id);}
+      }
       await this.store.run('UPDATE cycle_subscription SET state=?,paid_until=?,token=? WHERE id=?',sub.cancelled_at?'CANCELLED':'ACTIVE',nextMonth(now),token,intent.subscription_id);
     }
     await this.store.run('INSERT INTO cycle_fulfilment VALUES(?,?)',id,now);

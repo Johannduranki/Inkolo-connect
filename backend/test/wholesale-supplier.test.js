@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import express from 'express';
+import {createWholesalerRouter,wholesaleView} from '../src/wholesaler-orders.js';
+import {verifyPassword} from '../src/password-security.js';
+import {migrateTraderCommunity,legacyTraderTenantId as tenantId,inkoloTenantId,traderMemberCommunityId as communityId} from '../src/trader-community-hierarchy.js';
+
+test('supplier logins publish only their own products; invalid batches roll back',async t=>{
+ let state={users:[{id:1,status:'active',roles:['Platform Admin']},{id:2,status:'active',roles:['Member']}],profiles:[],importedCommunities:[{id:communityId,tenantId,name:'Trader Connect'}],memberCommunities:[{memberId:'2',communityId,tenantId}],wholesalerOrders:{suppliers:['a','b'].map(id=>({id,name:id,active:true,tenantId})),offers:[],orders:[],applications:[],groups:[],audit:[]}};
+ migrateTraderCommunity(state);assert.equal(state.memberCommunities[0].tenantId,inkoloTenantId);
+ const app=express();app.use(express.json());app.use(createWholesalerRouter({requireAuth:(req,res,next)=>{req.auth={sub:req.get('x-test-user')};next();},readState:()=>state,updateState:fn=>{const draft=structuredClone(state);const result=fn(draft);state=draft;return result;}}));
+ const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));t.after(()=>server.close());
+ const call=(id,path,body)=>fetch('http://127.0.0.1:'+server.address().port+'/'+path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','x-test-user':String(id)},body:body&&JSON.stringify(body)});
+ const creds={supplierId:'a',telephoneNumber:'0700000001',password:'synthetic password for test only'};
+ assert.equal((await call(2,'supplier-login',creds)).status,403);
+ assert.equal((await call(1,'supplier-login',creds)).status,201);
+ assert.equal((await call(1,'supplier-login',{...creds,supplierId:'b'})).status,409);
+ const user=state.users.find(u=>u.wholesaleSupplierId==='a');assert.deepEqual(user.roles,['Member']);assert.ok(await verifyPassword(creds.password,user.passwordHash));assert.ok(!JSON.stringify(state).includes(creds.password));
+ const item={product:'Rice',unit:'bag',unitPriceCents:1350,subscriberUnitCents:1100,closesAt:'2099-01-01'};
+ assert.equal((await call(2,'mine')).status,403);
+ assert.equal((await call(user.id,'my-products',{items:[item,{...item,supplierId:'b'}]})).status,403);assert.equal(state.wholesalerOrders.offers.length,0);
+ assert.equal((await call(user.id,'my-products',{items:[item]})).status,200);
+ state.wholesalerOrders.offers.push({...state.wholesalerOrders.offers[0],supplierId:'b',id:'other'});
+ const mine=await (await call(user.id,'mine')).json();assert.equal(mine.offers.length,1);
+ assert.equal((await call(user.id,'my-products',{items:[{...item,id:'other',revision:1}]})).status,403);
+ assert.equal((await call(user.id,'my-products',{items:[{...item,id:mine.offers[0].id,revision:1,subscriberUnitCents:995}]})).status,200);
+ const trader=wholesaleView(state,2,null,communityId);
+ assert.equal(trader.offers.find(o=>o.supplierId==='a').subscriberUnitCents,995);assert.equal(trader.discountEligible,false);
+ state.wholesalerOrders.suppliers[0].active=false;assert.equal((await call(user.id,'mine')).status,403);assert.equal((await call(user.id,'my-products',{items:[item]})).status,403);
+});

@@ -62,6 +62,9 @@
           More Services
           <span aria-hidden="true">→</span>
         </a>
+        @if (isTradingCommunity()) {
+          <a class="more-services-button" [href]="'/dashboard/wholesaler-orders?communityId=' + memberCommunity()?.churchId">Wholesale catalogue</a>
+        }
         @for (service of communityShortcutServices(); track service.serviceCode) {
           <a
             class="active-service-shortcut"
@@ -365,7 +368,11 @@
     </div>
   </section>
 
-  <section class="community-configuration-status"><h2>Community information</h2><p>Events and contact information are not configured yet.</p></section>
+  @if (memberCommunity()?.churchId === 'community-ecosa') {
+    <app-ecosa-events></app-ecosa-events>
+  } @else {
+    <section class="community-configuration-status"><h2>Community information</h2><p>Events and contact information are not configured yet.</p></section>
+  }
   @if (profileOpen()) {
     <app-profile-modal
       [memberId]="user()?.id || 0"

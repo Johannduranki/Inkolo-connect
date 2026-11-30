@@ -138,7 +138,8 @@ const defaultServices: DurankiService[] = [
   defaultService('funeral-cover', 'Funeral Cover', 'Financial services', 'Funeral cover products.', 35),
   defaultService('loans', 'Loans', 'Financial services', 'Loan applications and approvals.', 0),
   defaultService('pos', 'POS', 'Business', 'Point-of-sale tools for retailers.', 149),
-  defaultService('deliveries', 'Catch a Ride / Deliveries', 'Logistics', 'Ride matching and local delivery services.', 49),
+  defaultService('deliveries', 'Catch a Ride', 'Logistics', 'Local ride matching.', 49),
+  defaultService('parcel-deliveries', 'Deliveries', 'Logistics', 'Local parcel deliveries.', 0),
   defaultService('referral', 'Referral', 'Community', 'Member referrals and referral tracking.', 0),
   defaultService('keycha-properties', 'Properties', 'Property', 'Property listings and member enquiries.', 0),
   defaultService('business-services', 'Business Services', 'Business', 'Business support tools.', 79),
@@ -945,7 +946,7 @@ export class PlatformAdminDashboardComponent implements OnInit, OnDestroy {
       const code = serviceCodeAliases[service.code] ?? service.code;
       byCode.set(code, {
         code,
-        name: service.name,
+        name: code === 'deliveries' && service.name === 'Catch a Ride / Deliveries' ? 'Catch a Ride' : service.name,
         category: service.category ?? 'Future services',
         description: service.description ?? 'Configurable Duranki service.',
         price: Number(service.price) || byCode.get(code)?.price || 0,

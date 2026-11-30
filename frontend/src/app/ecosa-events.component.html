@@ -1,0 +1,20 @@
+<section aria-labelledby="ecosa-events-title">
+  <header>
+    <div><p class="eyebrow">ECOSA / ETHIOPIAN CHURCH OF SOUTH AFRICA</p><h2 id="ecosa-events-title">Community events</h2><p>Fellowship, worship and time together.</p></div>
+    <a class="programme" [href]="assets + 'district-events-2026.pdf'" download>Download 2026 programme (PDF)</a>
+  </header>
+  <div class="posters">
+    <article>
+      <a [href]="assets + 'annual-conference-2026.png'" target="_blank" rel="noopener" aria-label="Open Annual Supreme Conference poster in a new tab"><img [src]="assets + 'annual-conference-2026.png'" alt="Annual Supreme Conference 2026 poster" width="1254" height="1244" loading="lazy"></a>
+      <div class="event-copy"><p class="date">16-20 December 2026</p><h3>Annual Supreme Conference</h3><p>Haythorne Secondary School, Pietermaritzburg, KZN</p><p>Arrival and accommodation registration: <strong>15 December 2026 from 09:00</strong>.</p><p>Rt. Rev. M. R. Matundu (Bishop) and Mrs G. N. Matundu (Lady Bishop).</p></div>
+    </article>
+    <article>
+      <a [href]="assets + 'cultural-swap.png'" target="_blank" rel="noopener" aria-label="Open Cultural Swap poster in a new tab"><img [src]="assets + 'cultural-swap.png'" alt="Youth Fellowship Cultural Swap poster" width="1062" height="1482" loading="lazy"></a>
+      <div class="event-copy"><p class="date unconfirmed">Date to be confirmed / 18:00</p><h3>Cultural Swap</h3><p>Youth Fellowship</p><p>A celebration of cultures across our church communities.</p><p>Date and venue are not specified on the poster. Please confirm with the organisers before travelling.</p></div>
+    </article>
+  </div>
+  <details>
+    <summary>Past district events / 2026 <span>12 events</span></summary>
+    <ul>@for (event of districtEvents; track event[0]) {<li><strong>{{ event[0] }}</strong><span>{{ event[1] }}</span></li>}</ul>
+  </details>
+</section>

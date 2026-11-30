@@ -3,7 +3,35 @@ import assert from 'node:assert/strict';
 import { wholesaleCommand, wholesaleView, wholesaleQuote, paidWholesaleAccess } from '../src/wholesaler-orders.js';
 const paid = {serviceCode:'marketplace',tenantId:'a',communityId:'ca',provider:'cycle',status:'active',amountCents:2500,paidUntil:'2026-12-01T00:00:00Z'};
 const command = (s,u,a,b,n) => wholesaleCommand(s,u,a,b,n,{'3':[paid],'4':[paid]});
+import {migrateTraderCommunity, legacyTraderTenantId, traderCommunityId, traderMemberCommunityId, inkoloTenantId} from '../src/trader-community-hierarchy.js';
+import {registerCommunityMember} from '../src/community-registration.js';
 const now=new Date('2026-10-18T00:00:00Z');
+test('Trader Connect signup, free browsing and subscriber-only orders at the advertised unit price',()=>{
+  const {s}=fixture();s.importedCommunities.push({id:traderMemberCommunityId,platformCommunityId:traderCommunityId,name:'Trader Connect',tenantId:legacyTraderTenantId});migrateTraderCommunity(s);
+  for(let i=100;i<10100;i++){s.users.push({id:i,status:'active',roles:['Member']});s.memberCommunities.push({memberId:String(i),tenantId:inkoloTenantId,communityId:traderMemberCommunityId});}
+  s.users.push({id:10,status:'active',roles:['Member']});const m=registerCommunityMember(s,10,traderCommunityId).membership;
+  assert.equal(m.tenantId,inkoloTenantId);assert.equal(m.isPrimary,true);
+  const supplier=command(s,1,'supplier',{tenantId:legacyTraderTenantId,name:'Test supplier',contact:'',active:true},now);
+  const offer=command(s,1,'offer',{supplierId:supplier.id,product:'Rice',unit:'bag',unitPriceCents:1234,subscriberUnitCents:950,thresholdType:'quantity',threshold:20,discountBps:100,closesAt:'2026-12-01'},now);
+  const view=()=>wholesaleView(s,10,null,m.communityId,[],now);
+  assert.equal(view().monthlyFeeCents,null);assert.equal(view().offers[0].subscriberUnitCents,950);
+  s.servicePricing={'wholesale-ordering':{mode:'paid',amountCents:5000}};s.durankiServiceAssignments={[inkoloTenantId]:{serviceCodes:['wholesale-ordering']}};
+  assert.equal(view().monthlyFeeCents,5000);assert.equal(view().offers[0].unitPriceCents,1234);
+  const body={offerId:offer.id,offerRevision:offer.revision,communityId:m.communityId,quantity:2,mode:'individual',requestId:'synthetic-stock-00001',subscriberUnitCents:1,walletAmountCents:1900};
+  const access={...paid,serviceCode:'wholesale-ordering',tenantId:inkoloTenantId,communityId:traderCommunityId};
+  assert.throws(()=>wholesaleCommand(s,10,'order',body,now,{10:[access]}),/closed today/);
+  assert.throws(()=>command(s,10,'ordering-days',{days:['Sun','Thu']},now),{status:403});
+  assert.throws(()=>command(s,1,'ordering-days',{days:['Sun','Sun']},now),{status:400});
+  command(s,1,'ordering-days',{days:['Sun','Thu']},now);
+  assert.equal(wholesaleView(s,10,null,m.communityId,[],new Date('2026-10-17T21:59:59Z')).orderingOpen,false);
+  assert.equal(wholesaleView(s,10,null,m.communityId,[],new Date('2026-10-17T22:00:00Z')).orderingOpen,true);
+  const place=subs=>wholesaleCommand(s,10,'order',body,now,{10:subs});
+  for(const subs of [[],[{...access,serviceCode:'marketplace'}],[{...access,paidUntil:now.toISOString()}],[{...access,communityId:'cb'}],[{...access,tenantId:'b'}]])assert.throws(()=>place(subs),{status:403});
+  assert.throws(()=>wholesaleView(s,5,null,traderCommunityId),{status:403});
+  assert.throws(()=>wholesaleCommand(s,10,'order',{...body,offerRevision:0},now,{10:[access]}),{status:409});
+  const wallet={id:'test-wallet',ownerId:'10',ownerType:'MEMBER',currency:'ZAR',status:'ACTIVE',balance:18,availableBalance:18};s.wallets.push(wallet);assert.throws(()=>place([access]),/Insufficient/);assert.equal(wallet.balance,18);wallet.balance=wallet.availableBalance=20;const saved=place([access]);assert.equal(saved.quote.totalCents,1900);assert.equal(saved.quote.discountCents,568);assert.equal(place([access]).id,saved.id);
+  assert.equal(saved.status,'ready_manual');assert.equal(wallet.availableBalance,1);assert.equal(wallet.balance,1);assert.equal(s.walletReceipts.length,1);const cancel=()=>wholesaleCommand(s,10,'status',{id:saved.id,status:'cancelled'},now,{10:[access]});cancel();assert.throws(cancel,{status:409});assert.equal(wallet.balance,20);assert.equal(s.walletReceipts.length,2);
+});
 function fixture(type='quantity') {
   const s={users:[{id:1,status:'active',roles:['Platform Admin']},{id:2,status:'active',roles:['Tenant Staff']},...[3,4,5].map(id=>({id,status:'active',roles:['Member']}))],tenantAccessDirectory:[{id:'a'},{id:'b'}],tenantStaff:[{userId:'2',tenantId:'a',status:'active',permissions:['users.manage']}],importedCommunities:[{id:'ca',tenantId:'a'},{id:'cb',tenantId:'b'}],memberCommunities:[{memberId:'3',communityId:'ca',tenantId:'a'},{memberId:'4',communityId:'ca',tenantId:'a'},{memberId:'5',communityId:'cb',tenantId:'b'}],cycleServiceAvailability:{tenants:[{id:'a',serviceCodes:['marketplace']},{id:'b',serviceCodes:['marketplace']}],communities:[{id:'ca',tenantId:'a',serviceCodes:['marketplace']},{id:'cb',tenantId:'b',serviceCodes:['marketplace']}]},wallets:[{balance:123}]};
   const supplier=command(s,2,'supplier',{tenantId:'a',name:'Synthetic wholesaler',contact:'Manual only',active:true},now);

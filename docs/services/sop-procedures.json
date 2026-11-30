@@ -1,0 +1,153 @@
+{
+  "grants": {
+    "role": "Trader Connect administrator with grants.disburse permission",
+    "route": "/trader-grants.html",
+    "review": "Code-reviewed procedure; not executed with live grant funds",
+    "steps": [
+      "Sign in to the local app and open Grant Distribution. Verify the Trader Connect scope and the available grant funding balance.",
+      "Prepare the approved recipient list outside the application. Select only other active Trader Connect members. Each recipient must have one active ZAR wallet without a hold.",
+      "Enter a grant round reference using 3-64 letters, digits or hyphens. Use the same round for all batches of one allocation; do not invent a new reference to bypass an already-paid rejection.",
+      "Search and select up to 500 distinct recipients per batch. Pagination does not clear selections: check the selected count.",
+      "Enter the amount per trader, with no more than two decimal places. Check the displayed total against the available fund balance.",
+      "Review the confirmation showing amount per wallet, recipient count and total. Submit only after approval.",
+      "Record the returned GRANT reference in the authorised operational record. An identical retry returns the previous batch. A recipient already funded in the same round cannot be paid again.",
+      "Reconcile the funding-wallet debit to all recipient credits. For about 10,000 traders, process approved non-overlapping batches of no more than 500; do not change the round between batches."
+    ],
+    "exceptions": [
+      "Funding wallet missing, on hold or insufficient: stop and ask the authorised funding owner to reconcile. Do not alter balances manually.",
+      "Missing, duplicate or inactive recipient wallet: correct the underlying issue before resubmitting.",
+      "Uncertain response: retain the same round, recipients and amount; check the recorded result before retrying."
+    ]
+  },
+  "wholesale": {
+    "role": "Trader, supplier, or authorised Trader Connect admin as specified",
+    "route": "/dashboard/wholesaler-orders",
+    "review": "Code-reviewed workflow; no real order submitted",
+    "steps": [
+      "Admin: select exactly two ordering weekdays under Wholesale dispatch. Times use Africa/Johannesburg. Until configured, traders may browse but cannot order.",
+      "Supplier: sign into the supplier catalogue and publish products. Confirm shop and subscriber prices and offer closing dates.",
+      "Trader: join Trader Connect and obtain paid Wholesale Ordering access. Browse prices any day; place orders only on the configured weekdays.",
+      "Trader: review quantity and total, then Pay from wallet and order. Insufficient available funds rejects the payment. Keep the request reference when retrying an uncertain result.",
+      "Admin: create a bulk order per wholesaler, or supplier: schedule pending paid orders to create the batch. Later orders belong to a later batch. Retain the invoice reference.",
+      "Admin: record an external payment reference only after payment actually occurred. Mark invoice settled records an acknowledgement; it does not send funds.",
+      "Supplier: publish a pickup date and location. On or after that date, mark ready for collection. The present implementation does not provide a rescheduling flow; escalate a required correction.",
+      "Admin: record total quantities handed over so far, including zero or partial delivery. Totals must not exceed ordered quantities and cannot be reduced through this screen.",
+      "Trader: inspect the products at pickup. Select I received my order only when the full ordered quantity is received. Other users, including admin, cannot give this acknowledgement for the trader.",
+      "Admin: review outstanding trader confirmations and the collected count. Admin handover evidence and trader acknowledgement are separate records."
+    ],
+    "exceptions": [
+      "Short or damaged delivery: do not confirm full receipt. Ask the admin to record the actual handover and resolve the shortage.",
+      "An invoiced order cannot be cancelled through the ordinary order action. Escalate reconciliation instead of changing a wallet.",
+      "Never mark an invoice settled simply because traders paid into the platform."
+    ]
+  },
+  "funeral": {
+    "role": "Duranki admin for plans; member for applications and premium payment",
+    "route": "/dashboard/funeral-application",
+    "review": "Code-reviewed workflow; provider activation not verified",
+    "steps": [
+      "Duranki admin: configure enabled single and family plans, cost and selling prices, logo, spouse eligibility and child limit.",
+      "Member: open funeral application in your community and choose the intended plan. Verify the monthly selling price.",
+      "Review reused registration details and supply any missing required fields. Family applicants add the permitted spouse and children; optional IDs and spouse contact are not compulsory.",
+      "Confirm the application details and submit. Submission records the application but does not collect payment or prove insurance.",
+      "Pay the premium separately from the available wallet after reviewing the amount. A retry must not charge the same paid period twice.",
+      "Check paid-through information. Obtain provider confirmation through the authorised insurance process before describing cover as active."
+    ],
+    "exceptions": [
+      "Insufficient balance: do not retry with a different amount.",
+      "Application cancellation is not proof of a premium refund or insurer cancellation.",
+      "Provider confirmation remains separate from wallet payment."
+    ]
+  },
+  "subscriptions": {
+    "role": "Member with assigned paid service",
+    "route": "/payments/cycle",
+    "review": "Code-reviewed workflow",
+    "steps": [
+      "Select your joined community and the configured service. Verify the current selling price and any existing subscription.",
+      "For Trader Connect wallet checkout, review and consent to one month of access. Select Pay from wallet.",
+      "Read the payment reference and paid-through date. This wallet flow has no automatic renewal.",
+      "When access expires, review the new price and explicitly buy the next month.",
+      "For existing Cycle agreements, use the recorded cancellation process for future renewal; do not open another payment agreement to work around a pending payment."
+    ],
+    "exceptions": [
+      "A live Cycle agreement may block switching methods; resolve it first.",
+      "Payment pending is not active access. Insufficient wallet funds must leave access unpaid."
+    ]
+  },
+  "wallet": {
+    "role": "Member; authorised finance staff for reconciliation",
+    "route": "/dashboard/member",
+    "review": "Code-reviewed controls; external funding is configuration-dependent",
+    "steps": [
+      "Sign in and inspect your available balance, not just total balance. Resolve any wallet hold before spending.",
+      "Use the relevant subscription, funeral or wholesale screen to authorise the exact displayed payment.",
+      "After a successful response, verify the receipt and remaining available balance.",
+      "For an uncertain response, retain the original request identity and check transaction history before repeating.",
+      "Authorised staff reconcile a reversal against the original receipt. Do not create a second arbitrary credit."
+    ],
+    "exceptions": [
+      "A missing or inconsistent wallet must be reviewed, not manually recreated to bypass checks.",
+      "Do not assume an external top-up or withdrawal provider is enabled."
+    ]
+  },
+  "identity": {
+    "role": "Member or authorised account administrator",
+    "route": "/login",
+    "review": "Source-led procedure; test only with synthetic identities",
+    "steps": [
+      "Select English or isiZulu, then login or Register.",
+      "For registration, upload only your own authorised document and review extracted values. OCR output requires human review; enter missing details manually.",
+      "Complete the registration fields, choose an available community with its tenant name or Choose a community later, accept privacy consent and submit once. Community membership and the new account are saved together; a withdrawn or invalid choice rejects the signup. Existing members sign in and use Join a community without making another identity.",
+      "For login, enter the registered telephone number and password. Complete MFA if required.",
+      "Forgot password: select Forgot password? on /login, enter the registered WhatsApp number and select Send WhatsApp code. Enter the six-digit code within 10 minutes and confirm a new password of at least 15 characters. On success, sign in again; previous sessions are invalidated. Never share the code or password."
+    ],
+    "exceptions": [
+      "OCR unavailable: manual review and entry are required.",
+      "Service temporarily unavailable: report availability, not a password reset.",
+      "WhatsApp recovery is for ordinary active members in platform-document storage. Privileged or treasury accounts, ambiguous numbers, inactive accounts and consolidation-held accounts require administrator review; this process does not bypass MFA or reactivate accounts.",
+      "Responses do not disclose account existence. No message after a request is not proof of registration. Wait 60 seconds before requesting another code; a new request invalidates the old code. Five incorrect code attempts exhaust the challenge, and hourly request limits apply.",
+      "The server must have the approved WhatsApp authentication template and private recovery settings enabled. There is no SMS fallback. No code or provider acceptance alone proves password reset completion."
+    ]
+  },
+  "catalogue": {
+    "role": "Duranki platform administrator",
+    "route": "/dashboard/service-pricing",
+    "review": "Source-led procedure",
+    "steps": [
+      "Sign in as platform admin and select the service in the dropdown.",
+      "Configure availability, prices and applicable cost/share fields; use the dedicated funeral-plan screen for individual/family prices.",
+      "Save and verify the effective configuration. Assign the service to the intended tenant.",
+      "Verify through a scoped member account that only assigned, configured services appear.",
+      "Check the logo: use the configured service logo, otherwise the community fallback."
+    ],
+    "exceptions": [
+      "Tenant and community admins must not change Duranki service pricing.",
+      "Enabling a catalogue entry does not connect an external provider."
+    ]
+  },
+  "cycle-pay": {
+    "role": "Member for owned payment methods; authorised payment administrator and sandbox developer",
+    "route": "/dashboard/cycle",
+    "review": "Sandbox procedure only until provider and live approval verified",
+    "steps": [
+      "Confirm the provider sandbox contract and consent requirements before testing new card functionality.",
+      "Use synthetic accounts and isolated test storage. Confirm sandbox mode and readiness indicators.",
+      "Create a scoped request and launch only the approved provider-hosted checkout. Do not collect card security codes in Duranki.",
+      "Verify the signed server notification and reconcile amount, currency and account before accepting success.",
+      "Test decline, cancellation, duplicate and delayed notifications. A browser return alone is not proof of payment.",
+      "Record sanitised evidence; request explicit approval before any live enablement.",
+      "Member: open My payments / My payment methods. Add card requires saved-card consent and redirects to Cycle Pay. Never upload a card photo, PAN or CVV to Duranki. The verification may place a temporary R1 authorisation hold.",
+      "View only masked card details. Replace redirects to hosted setup; the old card stays active until verified authorisation and reversal succeed. Matching renewals keep their existing price and consent and switch to the replacement token.",
+      "Remove requires confirmation. Matching future renewals stop, paid access remains, and a previously submitted payment may still complete. If provider deletion fails, the card shows removal pending; retry removal without creating a payment.",
+      "Future hosted checkouts request Cycle's saved-profile selector for the signed-in customer. Existing Trader Connect wallet checkout rules remain unchanged. Existing subscription-only tokens are not bulk imported into the new card register.",
+      "Accounts under an explicit read-only consolidation review show subscriptions from both original owners to the primary account. Renewals, wallet checkout and new requests remain blocked; do not interpret the history as collectible debt or move saved card tokens. Resolve the identity review separately before any future payment approval."
+    ],
+    "exceptions": [
+      "Do not place keys, tokens, card details or identity documents in SOPs or Jira.",
+      "Saved-card lifecycle is implemented and tested with mock provider responses only. CYCLE_CARDS_ENABLED and CYCLE_CARDS_PROVIDER_VERIFIED remain off until real provider sandbox acceptance. Do not set these flags from a unit-test result.",
+      "Apply additive migration 024 only after backing up the target database. Missing card tables must not break existing payments. No existing member database was migrated during synthetic testing.",
+      "An uncertain reversal remains REVIEW and is not dispatched again. A stale pending setup or review state requires provider reconciliation; do not delete its record or invent another reference to bypass it."
+    ]
+  }
+}

@@ -18,7 +18,8 @@ const serviceNames = {
   'vas-services': 'VAS Services',
   eduu: 'EduU',
   'vuma-fibre': 'Vuma Force',
-  'catch-a-ride': 'Catch a Lift',
+  'catch-a-ride': 'Catch a Ride',
+  'parcel-deliveries': 'Deliveries',
   kzncc: 'KZNCC Membership',
   'keycha-properties': 'Keytcha Properties',
   wallet: 'My Wallet'

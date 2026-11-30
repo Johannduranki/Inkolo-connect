@@ -674,21 +674,14 @@ export class DashboardComponent implements OnInit {
     },
     {
       code: 'catch-a-ride',
-      name: 'Catch a Lift',
-      description: 'Find and share trusted local lifts with community members.',
+      name: 'Catch a Ride',
+      description: 'Find or offer a local lift.',
       image: '/service-catch-a-lift.png',
       accent: '#58c91a',
       tag: 'Transport',
       availability: 'available',
-      billingNote: 'Activate access to local community lift opportunities.',
-      plans: [
-        {
-          code: 'free',
-          name: 'Catch a Lift access',
-          price: 'Free',
-          description: 'Find or offer a lift in your community.'
-        }
-      ]
+      billingNote: '',
+      plans: []
     },
     {
       code: 'kzncc',
@@ -746,6 +739,8 @@ export class DashboardComponent implements OnInit {
     }
   ];
 
+  readonly hasStepupHistory = signal(false);
+
   ngOnInit(): void {
     void this.loadConfiguredServicePrices();
     this.loadVumaPublicity();
@@ -756,6 +751,8 @@ export class DashboardComponent implements OnInit {
     this.auth.getProfile().subscribe({
       next: (user) => {
         this.user.set(user);
+        void fetch('/api/stepup-history/access', {headers:{Authorization:'Bearer '+(this.auth.getToken()||'')},cache:'no-store'})
+          .then(r=>r.ok?r.json():null).then(result=>this.hasStepupHistory.set(result?.hasHistory===true)).catch(()=>this.hasStepupHistory.set(false));
         this.loadWalletBranding(user.id);
         this.profiles.load().subscribe();
         this.refreshWallet();
@@ -992,10 +989,11 @@ export class DashboardComponent implements OnInit {
       }
       return;
     }
+    if(service.code==='wholesale-ordering'){window.location.assign('/dashboard/wholesaler-orders?communityId='+encodeURIComponent(this.memberCommunity()?.churchId||''));return;}
     if(service.code==='funeral'){
       window.location.assign('/dashboard/funeral-application?communityId='+encodeURIComponent(this.memberCommunity()?.churchId||''));return;
     }
-    if(['Payment setup required','Cycle Pay checkout'].includes(service.catalogueStatus||'')&&!this.isServiceActive(service)){
+    if(['Payment setup required','Cycle Pay checkout','Wallet checkout'].includes(service.catalogueStatus||'')&&!this.isServiceActive(service)){
       window.location.assign('/payments/cycle?service='+encodeURIComponent(service.canonicalCode||service.code)+'&communityId='+encodeURIComponent(this.memberCommunity()?.churchId||''));return;
     }
     if(service.catalogueBlocked&&!(this.isServiceActive(service)&&['Pricing required','Payment setup required'].includes(service.catalogueStatus||''))){window.dispatchEvent(new CustomEvent('duranki-service-status',{detail:service}));return;}
@@ -3267,7 +3265,7 @@ export class DashboardComponent implements OnInit {
     }
 
     if (normalized.includes('ride') || normalized.includes('lift') || normalized.includes('transport')) {
-      return 'Catch a Lift is free to activate and helps community members find or offer local lifts.';
+      return 'Catch a Ride helps members find or offer local lifts.';
     }
 
     if (normalized.includes('kzncc') || normalized.includes('christian council')) {

@@ -6,7 +6,7 @@ export function buildAdminDestinations(roles, tenants, communities, services = [
   const groups = [
     {label:'Administration',items:[['Duranki Platform',base],['Tenant & Community Logos','/dashboard/branding'],['Service pricing','/dashboard/service-pricing'],['User directory','/dashboard/users'],['Accounting','/dashboard/accounting'],['Treasury','/dashboard/treasury'],['Cycle Pay','/dashboard/cycle']]},
     {label:'Reports',items:[['Community reports','/dashboard/community-reports']]},
-    {label:'Trader Connect',items:[['Training & grant configuration','/dashboard/trader-training']]},
+    {label:'Trader Connect',items:[['Training & grant configuration','/dashboard/trader-training'],['StepUp Boost history','/dashboard/stepup-boost']]},
     {label:'Tenants',items:tenants.map(t=>[t.name,`${base}?tenantId=${encodeURIComponent(t.id)}`])},
     {label:'Communities',items:communities.map(c=>[`${tenants.find(t=>t.id===c.tenantId)?.name || c.tenantName || 'Tenant'} - ${c.name}`,`${base}?communityId=${encodeURIComponent(c.platformCommunityId || c.id)}`])},
     {label:'Service dashboards',items:services.filter(s=>/^\/dashboard\/[a-z0-9/-]+$/i.test(s.dashboardRoute || '')).map(s=>[s.name + (s.dashboardRoute.startsWith('/dashboard/services/') && !['/dashboard/services/trader-training','/dashboard/services/grant-distribution'].includes(s.dashboardRoute) ? ' (not connected)' : ''),s.dashboardRoute])}

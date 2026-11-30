@@ -16,7 +16,10 @@ const dependencies=vm.runInNewContext(declarations.join('\n')+'\n({defaultServic
 test('catalogue restores developed referral and property entries and explains ride setting',()=>{
   const normalize=vm.runInNewContext('({'+method+'})',dependencies).normalizeServices;
   const result=normalize.call({createDashboardRoute:name=>'/dashboard/services/'+name},[]);
-  assert.equal(result.find(s=>s.code==='deliveries').name,'Catch a Ride / Deliveries');
+  assert.equal(result.find(s=>s.code==='deliveries').name,'Catch a Ride');
+  assert.equal(result.find(s=>s.code==='parcel-deliveries').name,'Deliveries');
+  const legacy=normalize.call({},[{...result.find(s=>s.code==='deliveries'),name:'Catch a Ride / Deliveries'}]);
+  assert.equal(legacy.find(s=>s.code==='deliveries').name,'Catch a Ride');
   assert.equal(result.filter(s=>s.code==='referral').length,1);
   assert.equal(result.filter(s=>s.code==='keycha-properties').length,1);
   const again=normalize.call({createDashboardRoute:name=>'/dashboard/services/'+name},result);

@@ -1,4 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
+import {PasswordRecoveryComponent} from './password-recovery.component';
+import {environment} from '../environments/environment';
 import {LanguageComponent,TranslatePipe} from './language.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,11 +14,12 @@ import { RoleService, UserRole } from './core/services/role.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule,LanguageComponent,TranslatePipe],
+  imports: [ReactiveFormsModule,LanguageComponent,TranslatePipe,PasswordRecoveryComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
 export class LoginComponent {
+  readonly recoveryOpen = signal(false);
   private readonly communities = inject(MemberCommunityService);
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
@@ -92,9 +95,10 @@ export class LoginComponent {
       if (version !== this.scanVersion) return;
       const module = await import('tesseract.js');
       const { parseIdentityText } = await import('./identity-ocr');
-      const { recognize } = module.default ?? module;
+      const { recognize, createWorker, PSM } = module.default ?? module;
       const options = {
         workerPath: window.location.origin + '/tesseract/worker.min.js',
+        workerBlobURL: false,
         corePath: window.location.origin + '/tesseract-core',
         langPath: window.location.origin + '/tesseract-data',
         cacheMethod: 'none' as const,
@@ -117,7 +121,13 @@ export class LoginComponent {
             if (context && version === this.scanVersion) {
               context.filter = 'grayscale(1) contrast(1.3)';
               context.drawImage(bitmap, 0, 0, width, bitmap.height, 0, 0, canvas.width, canvas.height);
-              const retry = parseIdentityText((await recognize(canvas, 'eng', options)).data.text);
+              const worker = await createWorker('eng', 1, options);
+              let retry;
+              try {
+                // Card labels and values are separate text regions, not a page paragraph.
+                await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
+                retry = parseIdentityText((await worker.recognize(canvas)).data.text);
+              } finally { await worker.terminate(); }
               for (const key of ['firstName','lastName','idNumber','dateOfBirth','gender'] as const) {
                 if (!fields[key]) fields[key] = retry[key];
               }
@@ -172,6 +182,9 @@ export class LoginComponent {
   readonly country = new FormControl('South Africa', { nonNullable: true, validators: [Validators.maxLength(100)] });
   readonly password = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1024)] });
   readonly errorMessage = signal('');
+  readonly selectedCommunity = new FormControl('',{nonNullable:true});
+  readonly registrationCommunities = signal<{id:string;name:string;tenantName:string}[]>([]);
+  readonly communityChoicesError = signal(false);
   readonly mode = signal<'login' | 'register'>('login');
   setMode(mode: 'login' | 'register'): void {
     this.lookupVersion++;
@@ -182,6 +195,12 @@ export class LoginComponent {
     this.lastName.markAsUntouched();
     this.telephoneNumber.markAsUntouched();
     if (mode === 'register') {
+      this.communityChoicesError.set(false);
+      this.http.get<{communities:{id:string;name:string;tenantName:string}[]}>(`${environment.apiUrl}/auth/registration-communities`)
+        .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+          next:result => this.registrationCommunities.set(result.communities),
+          error:() => { this.communityChoicesError.set(true); this.registrationCommunities.set([]); this.selectedCommunity.setValue(''); }
+        });
       this.clearDocument();
       this.idNumber.reset('');
       this.dateOfBirth.reset('');
@@ -227,7 +246,7 @@ export class LoginComponent {
           this.password.value,
           { idNumber: this.idNumber.value, dateOfBirth: this.dateOfBirth.value, gender: this.gender.value,
             address: this.address.value, city: this.city.value, region: this.region.value, postalCode: this.postalCode.value, country: this.country.value,
-            privacyAccepted: this.privacyAccepted.value, idDocument: this.idDocument }
+            communityId:this.selectedCommunity.value, privacyAccepted: this.privacyAccepted.value, idDocument: this.idDocument }
         )
       : this.auth.login(
           this.telephoneNumber.value,
@@ -245,6 +264,7 @@ export class LoginComponent {
             sessionStorage.removeItem('duranki_login_landing_pending');
           }
           if (mfaRequired) { window.location.assign('/two-factor'); return; }
+          if(user.wholesaleSupplier){window.location.assign('/supplier-catalogue.html');return;}
           if (joiningCommunity) { window.location.assign('/join-community'); return; }
           this.completeLogin(user);
         },

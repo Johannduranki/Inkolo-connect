@@ -23,6 +23,7 @@ import {
 import { ProfileService } from './profile.service';
 import { HttpClient } from '@angular/common/http';
 import { membershipPayment } from '../../public/community-membership-payment.js';
+import { EcosaEventsComponent } from './ecosa-events.component';
 
 interface ChurchEvent {
   day: string;
@@ -44,7 +45,7 @@ interface CommunityChatMessage {
 @Component({
   selector: 'app-community',
   standalone: true,
-  imports: [ReactiveFormsModule, ProfileModalComponent, RoleSwitcherComponent],
+  imports: [ReactiveFormsModule, ProfileModalComponent, RoleSwitcherComponent, EcosaEventsComponent],
   templateUrl: './community.component.html',
   styleUrl: './community.component.css'
 })
@@ -97,7 +98,7 @@ export class CommunityComponent implements OnInit {
     'vas-services': { name: 'VAS Services', image: '/service-vas.png', accent: '#58c91a' },
     eduu: { name: 'EduU', image: '/service-education.png', accent: '#087ce8' },
     'vuma-fibre': { name: 'Vuma Force', image: '/service-vuma-fibre.png', accent: '#8c2be2' },
-    'catch-a-ride': { name: 'Catch a Lift', image: '/service-catch-a-lift.png', accent: '#48b824' },
+    'catch-a-ride': { name: 'Catch a Ride', image: '/service-catch-a-lift.png', accent: '#48b824' },
     kzncc: { name: 'KZNCC', image: '/service-kzncc.png', accent: '#087ce8' },
     'keycha-properties': { name: 'Keytcha Properties', image: '/service-keycha-properties.png', accent: '#48b824' },
     wallet: { name: 'My Wallet', image: '/service-my-wallet.png', accent: '#087ce8' }
@@ -108,6 +109,7 @@ export class CommunityComponent implements OnInit {
     'build-up-balance',
     'keycha-properties',
     'catch-a-ride',
+    'parcel-deliveries',
     'job-search',
     'kzncc',
     'vuma-fibre',

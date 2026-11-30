@@ -16,6 +16,7 @@
       <button type="button" [class.active]="view() === 'community'" (click)="openCommunityById(selectedCommunityId())">Community</button>
       <button type="button" class="accounting-link" (click)="openAccounting()">Accounting</button>
       <a href="/dashboard/treasury" data-treasury="true">Treasury</a>
+      <a href="/dashboard/stepup-boost">StepUp Boost history</a>
       <label class="topbar-community-picker">
         <span>Choose community</span>
         <select [value]="selectedCommunity().id" (change)="openCommunityById($any($event.target).value)">

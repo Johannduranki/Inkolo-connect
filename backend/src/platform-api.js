@@ -53,7 +53,8 @@ const reportServiceNames = {
   'vas-services': 'VAS Services',
   eduu: 'EduU',
   'vuma-fibre': 'Vuma Force',
-  'catch-a-ride': 'Catch a Lift',
+  'catch-a-ride': 'Catch a Ride',
+  'parcel-deliveries': 'Deliveries',
   kzncc: 'KZNCC',
   'keycha-properties': 'Keytcha Properties',
   wallet: 'Wallet'

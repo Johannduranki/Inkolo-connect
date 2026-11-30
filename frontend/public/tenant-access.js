@@ -31,6 +31,7 @@ async function show(view){
 }
 function selectTenant(){
   const t=current();if(!t)return;
+  let grants=$('#grant-distribution');if(!grants){grants=document.createElement('a');grants.id='grant-distribution';grants.href='/trader-grants.html';grants.textContent='Grant distribution';$('#service-settings').after(grants);}grants.hidden=t.id!=='tenant-inkolo'||!t.permissions.includes('grants.disburse');
   $('#service-settings').hidden=false;
   $('#service-settings').textContent='Assigned services';
   $('#service-settings').href='/dashboard/service-pricing?tenantId='+encodeURIComponent(t.id);

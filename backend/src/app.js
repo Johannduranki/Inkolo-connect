@@ -5,8 +5,10 @@ import {createFuneralApplicationRouter,funeralSubscriptions} from './funeral-app
 import { cancelStoredSubscription } from './subscription-cancellation.js';
 import { registrationDetails, ensureRegistrationStorage, saveSqlRegistrationDetails, savePlatformRegistrationDetails } from './registration-details.js';
 import { createWholesalerRouter } from './wholesaler-orders.js';
+import { grantRouter } from './trader-grants.js';
 import { createFrontendCors } from './frontend-origins.js';
 import helmet from 'helmet';
+import { identityOcrSecurity, identityOcrDocumentSecurity } from './identity-ocr-security.js';
 import multer from 'multer';
 import path from 'node:path';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -19,7 +21,7 @@ import { createAuthenticatedAbuseProtection } from './api-abuse-protection.js';
 import { MysqlSessionStore, MysqlMfaStore } from './mysql-auth-store.js';
 import { createPlatformRouter } from './platform-api.js';
 import { createPresenceRouter } from './presence.js';
-import { createCommunityRegistrationRouter, joinableCommunities } from './community-registration.js';
+import { createCommunityRegistrationRouter, joinableCommunities, registerCommunityMember, publicRegistrationCommunities, registrationCommunityId } from './community-registration.js';
 import { createRegistrationCheckRouter, registrationPhone } from './registration-check.js';
 import { createTenantAccessRouter } from './tenant-access.js';
 import { communityMembershipAccess } from './member-access.js';
@@ -30,6 +32,9 @@ import { logger, requestLogging, errorDetails } from './logger.js';
 import { createTreasuryRouter } from './treasury-api.js';
 import { resolveTreasuryIdentity } from './treasury-identity.js';
 import { createCycleRouter } from './cycle-api.js';
+import {createStepupRouter} from './stepup-api.js';
+import {MysqlStepupHistory} from './mysql-stepup-history.js';
+import {AccountIdentityLinks} from './account-identity-links.js';
 import { createTrainingRouter } from './trader-training.js';
 import { createStudyRouter, ensureStudyDrafts } from './study-modules.js';
 import { ensureTraderCommunity } from './trader-community-hierarchy.js';
@@ -37,9 +42,7 @@ import { memberLocation } from './member-location.js';
 import { cycleConfig } from './cycle-pay.js';
 import { MysqlCycleStore } from './mysql-cycle-store.js';
 import { MysqlCycleBilling } from './mysql-cycle-billing.js';
-import { AccountIdentityLinks } from './account-identity-links.js';
-import { MysqlStepupHistory } from './mysql-stepup-history.js';
-import { createStepupRouter } from './stepup-api.js';
+import { CyclePaymentMethods } from './cycle-payment-methods.js';
 import { MysqlHeritageStore } from './mysql-heritage-store.js';
 import { createMysqlHeritageRouter } from './mysql-heritage-api.js';
 import { createCommunityReportsRouter } from './community-reports.js';
@@ -48,6 +51,7 @@ import { MysqlTrainingStore } from './mysql-training-store.js';
 import { needsMfa } from './mfa.js';
 import { createMfaRouter } from './mfa-api.js';
 import { hashPassword, passwordPolicy, verifyPassword } from './password-security.js';
+import {PasswordRecovery, passwordRecoveryRouter, whatsappRecoverySender, passwordVersionAllowed} from './password-recovery.js';
 import { canReadUpload, validateUploadedFiles } from './upload-security.js';
 import {
   createAcceptanceEvidence,
@@ -75,6 +79,7 @@ function mapUser(user, idNumberLast4 = user.id_number_last4) {
     email: user.email,
     idNumberLast4,
     membershipType: user.membership_type,
+    ...(user.wholesaleSupplier ? {wholesaleSupplier:true} : {}),
     roles: user.roles ?? ['Member']
   };
 }
@@ -222,6 +227,7 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
   app.disable('x-powered-by');
   app.use(requestLogging());
   app.use(helmet());
+  app.use(identityOcrSecurity);
   app.use('/api', (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
@@ -234,6 +240,25 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
   const authStorage = 'mariadb';
   const sessions = new MysqlSessionStore(getPool());
   app.locals.sessions = sessions;
+  if (documentAccounts) {
+    app.locals.passwordSessionAllowed = claims => passwordVersionAllowed(
+      readPlatformState().users.find(user => String(user.id) === String(claims.sub)), claims);
+    const recovery = new PasswordRecovery({
+      readState:readPlatformState, updateState:updatePlatformState,
+      sender:whatsappRecoverySender(), secret:config.jwtSecret,
+      resolveAccount:async phone => {
+        let user;
+        try { user = await identityLinks.loginUser(phone); }
+        catch (error) { if (error.status === 409) return null; throw error; }
+        if (!user || await identityLinks.forUser(user.id) || await treasuryStore.staffById(user.id)) return null;
+        const policy = await resolveMfaUser(user.id);
+        return policy && !needsMfa(policy) && policy.roles?.every(role => role === 'Member') ? user : null;
+      },
+      revokeSessions:id => sessions.revokeUser(id),
+      onDeliveryFailure:() => logger.warn('password_recovery_delivery_failed')
+    });
+    app.use('/api/auth/password-recovery', passwordRecoveryRouter(recovery));
+  }
   const mfaStore = new MysqlMfaStore(getPool());
   // Migrated stores also need initialization when local authentication is enabled.
   app.locals.storageReady = Promise.all([
@@ -270,11 +295,12 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
   app.use('/api/trader-training',createTrainingRouter({requireAuth,resolveUser:resolveMfaUser,readState:readPlatformState,store:trainingStore,databaseAvailable}));
   app.use('/api/branding',createBrandingRouter({requireAuth,resolveUser:resolveMfaUser,readState:readPlatformState,updateState:updatePlatformState}));
   app.use('/api/service-pricing',createServicePricingRouter({requireAuth,resolveUser:resolveMfaUser,readState:readPlatformState,updateState:updatePlatformState,checkoutReady:()=>!databaseAvailable&&cycleConfig().ready&&cycleBilling.settings().recurringReady}));
+  app.use('/api/trader-grants',grantRouter({requireAuth,readState:readPlatformState,updateState:updatePlatformState,databaseAvailable}));
   app.use('/api/wholesalers',createWholesalerRouter({requireAuth,readState:readPlatformState,updateState:updatePlatformState,databaseAvailable,paidSubscriptions:id=>cycleBilling.active(id)}));
   const cycleStorage='mariadb',heritageStorage='mariadb';
   const cycleStore = new MysqlCycleStore(getPool());
   const cycleBilling=new MysqlCycleBilling({store:cycleStore,readState:readPlatformState,updateState:updatePlatformState,config:cycleConfig,identityLinks,serviceReady:async(code,c)=>!['trader-training','grant-distribution'].includes(code)||(await trainingStore.list()).some(p=>p.community_id===c.id&&p.state==='PUBLISHED')});
-  app.use('/api/cycle',createCycleRouter({requireAuth,resolveUser:resolveMfaUser,store:cycleStore,billing:cycleBilling,identityLinks,databaseAvailable}));
+  app.use('/api/cycle',createCycleRouter({requireAuth,resolveUser:resolveMfaUser,store:cycleStore,billing:cycleBilling,identityLinks,databaseAvailable,paymentMethods:new CyclePaymentMethods({store:cycleStore,config:cycleConfig})}));
   app.use('/api/stepup-history',createStepupRouter({requireAuth,resolveUser:resolveMfaUser,identityLinks,store:new MysqlStepupHistory(getPool())}));
   if(!databaseAvailable){let renewing=false;const timer=setInterval(async()=>{if(renewing)return;renewing=true;try{await cycleBilling.renewDue();}catch(error){logger.error('cycle_renewal_failed',errorDetails(error));}finally{renewing=false;}},60000);timer.unref();app.locals.stopCycleBilling=()=>clearInterval(timer);}
   app.use('/api/community-reports',createCommunityReportsRouter({requireAuth,resolveUser:resolveMfaUser,readState:readPlatformState,cycleStore,treasuryStore,databaseAvailable}));
@@ -330,11 +356,13 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
   app.get('/dashboard/users', (_req,res) => sendDashboard(res,'user-directory.html'));
   app.get('/dashboard/tenant', (_req,res) => sendDashboard(res,'tenant-access.html'));
   app.get('/dashboard/cycle',(_req,res)=>sendDashboard(res,'cycle.html'));
+  for(const route of ['/dashboard/stepup-boost','/dashboard/services/loans'])app.get(route,(_req,res)=>sendDashboard(res,'stepup-history.html'));
+  for(const file of ['stepup-history.js','stepup-history.css'])app.get('/'+file,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(treasuryPublic,file)));
   app.get('/payments/cycle',(_req,res)=>{
     res.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self' https://sandbox.cyclepay.net https://payment.cyclepay.net; frame-ancestors 'self'; base-uri 'self'");
     sendDashboard(res,'cycle.html');
   });
-  for(const file of ['cycle.js','cycle.css','cycle-billing-ui.js','cycle-billing-link.js','cycle-billing.css'])app.get('/'+file,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(treasuryPublic,file)));
+  for(const file of ['cycle.js','cycle.css','cycle-billing-ui.js','cycle-billing-link.js','cycle-billing.css','cycle-payment-methods.js','cycle-payment-methods.css'])app.get('/'+file,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(treasuryPublic,file)));
   app.get('/dashboard/services/:serviceCode', (_req,res) => sendDashboard(res,'service-unavailable.html'));
   for (const file of ['dashboard-switcher.js','tenant-operations.js','tenant-access.js','tenant-access.css','tenant-access-link.js']) app.get('/'+file,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(treasuryPublic,file)));
   app.get('/two-factor', (_req,res) => res.set('Cache-Control','no-store').sendFile(path.join(treasuryPublic,'two-factor.html')));
@@ -394,6 +422,11 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
     return readPlatformState().users.some(user=>registrationPhone(user.telephoneNumber)===phone);
   }}));
 
+  app.get('/api/auth/registration-communities', (_req,res,next) => {
+    try { res.json({communities:documentAccounts ? publicRegistrationCommunities(readPlatformState()) : []}); }
+    catch(error) { next(error); }
+  });
+
   app.post(
     '/api/auth/register',
     rateLimit({
@@ -403,7 +436,7 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
       legacyHeaders: false,
       message: { message: 'Too many registration attempts. Please try again later.' }
     }),
-    multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 14, fieldSize: 2048 } }).single('idDocument'),
+    multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 15, fieldSize: 2048 } }).single('idDocument'),
     async (req, res, next) => {
       const firstName = String(req.body?.firstName ?? '').trim();
       const lastName = String(req.body?.lastName ?? '').trim();
@@ -423,6 +456,8 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
       }
 
       try {
+        const selectedCommunity = registrationCommunityId(req.body);
+        if (selectedCommunity && databaseAvailable) return res.status(503).json({message:'Community enrolment is unavailable on this storage adapter.'});
         const details = registrationDetails(req.body, req.file);
         const location = memberLocation(req.body);
         details.location = location;
@@ -526,6 +561,7 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
               status: 'active'
             };
             state.users.push(created);
+            if(selectedCommunity) registerCommunityMember(state,id,selectedCommunity);
             state.profiles.push({
               userId: id,
               idNumber: details.idNumber,
@@ -643,7 +679,7 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
           user = rows[0];
         } else if (allowPlatformAccounts) {
           const canonical=await identityLinks.loginUser(telephoneNumber);
-          user=canonical?getDemoUserById(canonical.id):null;
+          user = canonical ? getDemoUserById(canonical.id) : null;
         }
 
         if (!user || user.status !== 'active') {
@@ -662,7 +698,7 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
           return res.status(401).json({ message: 'Telephone number or password is incorrect.' });
         }
 
-        const verifiedClaims=!databaseAvailable && String(user.id)==='1000001' && user.roles?.includes('Platform Admin') ? {treasury:'admin'} : treasuryStaff && treasuryStaff.version !== 'revoked' ? {treasury:treasuryStaff.version} : {};
+        const verifiedClaims={...(!databaseAvailable && String(user.id)==='1000001' && user.roles?.includes('Platform Admin') ? {treasury:'admin'} : treasuryStaff && treasuryStaff.version !== 'revoked' ? {treasury:treasuryStaff.version} : {}), ...(documentAccounts ? {passwordVersion:localUser?.passwordVersion ?? 0} : {})};
         if(needsMfa(policyUser)){
           logger.info('authentication_mfa_challenge', { requestId: req.requestId });
           const jti=await mfaStore.begin(user.id,verifiedClaims);
@@ -750,6 +786,9 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
       if(serviceCode==='funeral'||serviceCode==='funeral-cover')return res.status(400).json({message:'Apply through the funeral cover application page.'});
       const pricingState = readPlatformState();
       const pricingScope = memberServiceScope(pricingState, req.auth.sub, req.body?.communityId);
+      if (['deliveries','catch-a-ride','transport','parcel-deliveries'].includes(serviceCode) && !pricingScope.community) {
+        return res.status(403).json({message:'Join a community before subscribing to this service.'});
+      }
       const plan = configuredSubscriptionPlan(pricingState, serviceCode, planCode, pricingScope.community || {});
       if(plan.error)return res.status(plan.error).json({message:plan.message});
 
@@ -970,6 +1009,15 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
   app.use('/api', (_req, res) => res.status(404).json({ message: 'API endpoint not found.' }));
 
   if (existsSync(frontendDirectory)) {
+    // Angular may navigate to registration without loading a new document.
+    // Every shell entry must therefore support its same-origin OCR worker.
+    app.use((req, res, next) => {
+      if (!path.extname(req.path) || req.path.endsWith('.html')) {
+        res.set('Cache-Control', 'no-store');
+        return identityOcrDocumentSecurity(req, res, next);
+      }
+      next();
+    });
     app.use(express.static(frontendDirectory, { maxAge: '1d', index: false }));
     app.get('*path', (_req, res) => {
       const source=readFileSync(path.join(frontendDirectory,'index.html'),'utf8').replace('</body>','<script src="/wholesaler-navigation.js" defer></script></body>');

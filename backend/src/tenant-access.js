@@ -4,6 +4,7 @@ import { hashPassword } from './password-security.js';
 import { inkoloTenantId, legacyTraderTenantId, traderCommunityId, traderMemberCommunityId } from './trader-community-hierarchy.js';
 
 export const tenantPermissions = {
+  'grants.disburse': 'Disburse Trader Connect grants',
   'services.manage': 'Assigned services (read only)',
   'training.manage': 'Study modules and learner results',
   'reports.view': 'Community reports',

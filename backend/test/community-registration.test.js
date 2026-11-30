@@ -1,10 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
-import {registerCommunityMember,joinableCommunities,createCommunityRegistrationRouter} from '../src/community-registration.js';
+import {registerCommunityMember,joinableCommunities,createCommunityRegistrationRouter,publicRegistrationCommunities,registrationCommunityId} from '../src/community-registration.js';
 const fixture = () => ({users:[{id:1,status:'active',roles:['Platform Admin']},{id:2,status:'active',roles:['Member']}],
   importedCommunities:[{id:'trader-ilembe',platformCommunityId:'community-traders',name:'Traders KZN',tenantId:'tenant-trader',tenantName:'Trader Connect'},
     {id:'zuc',name:'ZUC Community',tenantId:'tenant-zuc',tenantName:'ZUC'}],memberCommunities:[],subscriptions:[],wallets:[]});
+test('public registration selector includes only safe directory fields and available communities',()=>{
+  const state=fixture();state.importedCommunities[1].status='inactive';
+  const choices=publicRegistrationCommunities(state);assert.equal(choices.length,1);
+  assert.deepEqual(Object.keys(choices[0]).sort(),['id','name','tenantName']);
+  assert.equal(registrationCommunityId({communityId:'community-traders'}),'community-traders');
+  assert.equal(registrationCommunityId({}),'');
+  assert.equal(registrationCommunityId({traderSignup:'true'}),'community-ilembe-traders');
+  assert.throws(()=>registrationCommunityId({communityId:['bad']}),{status:400});
+  assert.throws(()=>registrationCommunityId({communityId:'zuc',traderSignup:'true'}),{status:400});
+});
 test('admin joins without losing roles, duplicating identity or recording payment',()=>{
   const state=fixture();const result=registerCommunityMember(state,1,'community-traders');
   assert.deepEqual(result.roles,['Platform Admin','Member']);assert.equal(state.users.length,2);

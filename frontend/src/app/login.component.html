@@ -15,6 +15,9 @@
   </section>
 
   <section class="form-panel">
+    @if (recoveryOpen()) {
+      <app-password-recovery (closed)="recoveryOpen.set(false); password.reset(); errorMessage.set('')" />
+    } @else {
     <form class="login-card" (submit)="submit(); $event.preventDefault()" novalidate>
       <div class="login-language-toolbar">
         <app-language-selector [compact]="true" />
@@ -145,10 +148,21 @@
       <input id="accountPassword" type="password" [formControl]="password"
         [attr.autocomplete]="mode() === 'register' && !existingAccount() ? 'new-password' : 'current-password'" maxlength="1024">
       <p class="field-help">{{ mode() === 'register' && !existingAccount() ? ('Use at least 15 characters.' | translate) : ('Use the password assigned to your telephone-number login.' | translate) }}</p>
+      @if (mode() === 'login' || existingAccount()) {
+        <button type="button" class="recovery-link" [disabled]="loading()" (click)="recoveryOpen.set(true); password.reset()">{{ 'Forgot password?' | translate }}</button>
+      }
       @if (mode() === 'register' && !existingAccount()) {
         <section class="privacy-policy-panel" aria-label="Duranki privacy policy">
           <div class="privacy-policy-heading"><p>{{ "Privacy & consent" | translate }}</p><strong>{{ "Duranki Privacy Policy" | translate }}</strong><span>{{ "Please read the policy before creating your account." | translate }}</span></div>
           <button class="privacy-policy-open" type="button" (click)="openPrivacyPolicy()">{{ "Open Privacy Policy" | translate }}</button>
+          <label for="signup-community">{{ 'Choose your community' | translate }}</label>
+          <select id="signup-community" [formControl]="selectedCommunity">
+            <option value="">{{ 'Choose a community later' | translate }}</option>
+            @for (community of registrationCommunities(); track community.id) {
+              <option [value]="community.id">{{ community.name }} ({{ community.tenantName }})</option>
+            }
+          </select>
+          @if (communityChoicesError()) { <p role="status">{{ 'Communities could not be loaded. You can join after signing in.' | translate }}</p> }
           <label class="privacy-acceptance"><input type="checkbox" [formControl]="privacyAccepted"><span>{{ "I have read and accept the Duranki Privacy Policy." | translate }}</span></label>
           @if (privacyAccepted.touched && privacyAccepted.invalid) { <p class="error" role="alert">{{ "Please accept the Privacy Policy before registering." | translate }}</p> }
         </section>
@@ -177,6 +191,7 @@
         }
       </p>
     </form>
+    }
   </section>
 </main>
 @if (privacyPolicyOpen()) {

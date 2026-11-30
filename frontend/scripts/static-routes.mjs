@@ -22,7 +22,8 @@ export const staticRoutes = {
   '/dashboard/treasury': 'treasury.html',
   '/dashboard/users': 'user-directory.html',
   '/dashboard/tenant': 'tenant-access.html',
-  '/dashboard/cycle': 'cycle.html'
+  '/dashboard/cycle': 'cycle.html',
+  '/dashboard/stepup-boost': 'stepup-history.html'
 };
 
 export function angularPaths(source) {
@@ -60,6 +61,7 @@ export async function buildStaticRoutes(output, routeSource) {
   Object.assign(routes, staticRoutes);
   for (const code of Object.keys(memberCapabilities)) routes['/dashboard/services/' + code] = 'service-unavailable.html';
   for (const code of ['trader-training', 'grant-distribution']) routes['/dashboard/services/' + code] = 'trader-training.html';
+  routes['/dashboard/services/loans']='stepup-history.html';
 
   // Resolve every input first: missing assets fail the build, never a deployment.
   const pages = new Map([['index.html', index]]);

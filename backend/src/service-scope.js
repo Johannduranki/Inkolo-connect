@@ -51,6 +51,7 @@ export function effectiveServicePrice(state, code, context = {}) {
 }
 export function serviceEnabled(state, community, code) {
   if (!community) return false;
+  if (code === 'wholesale-ordering' && !(community.tenantId === inkoloTenantId && (community.id === traderCommunityId || traderAliases(state).includes(community.id)) && state.servicePricing?.[code]?.mode === 'paid')) return false;
   if (!assignedServiceCodes(state, community.tenantId).includes(canonical(code))) return false;
   const policy = state.cycleServiceAvailability;
   const tenantPolicy = policy?.tenants?.find(t => t.id === community.tenantId);

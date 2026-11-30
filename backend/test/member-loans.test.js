@@ -18,7 +18,7 @@ test('configured Loans remain unavailable and never acquire fabricated payment p
     assert.equal(loan.catalogueBlocked,true);
     assert.equal(loan.availability,'coming-soon');
     assert.deepEqual(loan.plans,[]);
-    assert.match(loan.description,/applications, approvals and payouts are not connected/);
+    assert.match(loan.description,/New lending and collections are disabled/);
   }
 });
 test('Loans visibility requires enabling in both tenant and community',()=>{

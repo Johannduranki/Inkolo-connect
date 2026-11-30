@@ -110,7 +110,7 @@ test('existing heritage and wholesale records keep their internal storage scope,
   assert.equal(wholesaleView(s, 'learner', '', 'trader-ilembe').suppliers.length, 1);
   assert.equal(wholesaleView(s, 'trainer', legacyTraderTenantId).suppliers.length, 1);
   assert.throws(() => wholesaleView(s, 'trainer', inkoloTenantId), { status: 403 });
-  const sub = { serviceCode: 'marketplace', tenantId: inkoloTenantId, communityId: traderCommunityId, provider: 'cycle', status: 'active', amountCents: 100, paidUntil: '2030-01-01' };
+  const sub = { serviceCode: 'wholesale-ordering', tenantId: inkoloTenantId, communityId: traderCommunityId, provider: 'cycle', status: 'active', amountCents: 100, paidUntil: '2030-01-01' };
   assert.equal(paidWholesaleAccess([sub], legacyTraderTenantId, 'trader-ilembe', new Date('2026-01-01'), s), true);
   assert.equal(paidWholesaleAccess([{ ...sub, communityId: 'inkolo-other' }], legacyTraderTenantId, 'trader-ilembe', new Date('2026-01-01'), s), false);
 });
