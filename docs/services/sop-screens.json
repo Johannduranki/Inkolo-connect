@@ -21,6 +21,7 @@
     ],
     "steps": [
       "Select Language / Ulimi and choose Member login or Register.",
+      "Login and registration use local system typography, softly bevelled frames and inset field borders. Keyboard focus is highlighted. These visual changes do not change validation or submit behaviour.",
       "The desktop portrait group remains vertically centered. On taller screens only the invitation is lifted to create space before the first portraits; shorter screens use an explicit heading margin. The form retains independent scrolling.",
       "The login brand panel slowly blends logo-inspired deep blue and teal shadows, with white headings and pale text/help links. The outer area around the white sign-in form blends pale blue and cyan on the same slow cycle. Both backgrounds stay still when the device requests reduced motion. This visual treatment does not change authentication or community access.",
       "The blue panel introduces Join the movement. Grow with your community. above the portraits. Below the portraits, the former gateway slogan is replaced by Together, we're building a future of opportunity and financial inclusion. This sentence appears only at the bottom. The logo uses a fixed square frame to remain circular, with clear space from portraits. This introduction is not a navigation header and must not add a Join a community link or Sign in / Register breadcrumb strip.",
@@ -29,7 +30,7 @@
       "Member login: enter the registered telephone number and password, then Continue. Follow MFA when requested.",
       "Forgot password: use the registered WhatsApp number, enter the six-digit code within 10 minutes, enter and confirm a password of at least 15 characters, then sign in again. A new code replaces the old one. Rate limits, expiry, unavailable service or administrative review must not be bypassed.",
       "Register: review uploaded ID extraction and required personal/contact fields; correct OCR mistakes before submission. Do not use real identity documents in automated tests.",
-      "Choose your community from the available directory, checking its tenant name, or choose to join later. Only active/configured communities are offered. Community selection does not pay subscription fees or grant staff roles.",
+      "Use Choose your community to select from all registration-eligible communities, sorted alphabetically without tenant suffixes. The legacy Ecosa label for community-ecosa displays as Ecosa Connect without changing its ID or memberships. Only active/configured communities are offered. The empty placeholder does not join a community; community selection does not pay subscription fees or grant staff roles. A community present locally may require separate authorised configuration on the dev server; code deployment does not transfer community records.",
       "An incorrect credential message requires checking the account details; Service temporarily unavailable requires an availability investigation, not guessing more passwords.",
       "After login verify the displayed account and destination role/community. Sign out if it is not the intended account."
     ],

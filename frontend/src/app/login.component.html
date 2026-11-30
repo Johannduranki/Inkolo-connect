@@ -157,9 +157,9 @@
           <button class="privacy-policy-open" type="button" (click)="openPrivacyPolicy()">{{ "Open Privacy Policy" | translate }}</button>
           <label for="signup-community">{{ 'Choose your community' | translate }}</label>
           <select id="signup-community" [formControl]="selectedCommunity">
-            <option value="">{{ 'Choose a community later' | translate }}</option>
+            <option value="">{{ 'Choose your community' | translate }}</option>
             @for (community of registrationCommunities(); track community.id) {
-              <option [value]="community.id">{{ community.name }} ({{ community.tenantName }})</option>
+              <option [value]="community.id">{{ community.name }}</option>
             }
           </select>
           @if (communityChoicesError()) { <p role="status">{{ 'Communities could not be loaded. You can join after signing in.' | translate }}</p> }

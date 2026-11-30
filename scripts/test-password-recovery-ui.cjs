@@ -20,7 +20,7 @@ async function main(){
       let requestStatus=202,resetStatus=400,resetCalls=0;
       await page.route('**/api/**',route=>{
         const url=new URL(route.request().url());
-        if(url.pathname.endsWith('/registration-communities'))return route.fulfill({json:{communities:[{id:'test-ecosa',name:'Ecosa test',tenantName:'Inkolo test'},{id:'test-trader',name:'Trader Connect test',tenantName:'Inkolo test'}]}});
+        if(url.pathname.endsWith('/registration-communities'))return route.fulfill({json:{communities:[{id:'test-trader',name:'Trader Connect test',tenantName:'Inkolo test'},{id:'community-ecosa',name:'Ecosa',tenantName:'Inkolo test'}]}});
         if(url.pathname.endsWith('/password-recovery/request'))return route.fulfill({status:requestStatus,json:requestStatus===202?{challengeId:'a'.repeat(64),message:'Generic response',resendAfterSeconds:60}:{message:'Unavailable'}});
         if(url.pathname.endsWith('/password-recovery/reset')){resetCalls++;return route.fulfill({status:resetStatus,json:{message:'Synthetic reset result'}});}
         return route.fulfill({status:401,json:{message:'Synthetic unauthenticated request'}});
@@ -54,10 +54,13 @@ async function main(){
       await page.getByRole('alert').filter({hasText:'Too many attempts'}).waitFor();
       await page.reload();await page.getByRole('button',{name:'Forgot password?',exact:true}).waitFor();
       await page.getByRole('button',{name:'Register',exact:true}).click();
-      await page.locator('#signup-community option[value="test-ecosa"]').waitFor({state:'attached'});
+      await page.locator('#signup-community option[value="community-ecosa"]').waitFor({state:'attached'});
       assert.equal(await page.locator('#signup-community option').count(),3);
-      await page.getByLabel('Choose your community',{exact:true}).selectOption('test-ecosa');
-      assert.equal(await page.locator('#signup-community').inputValue(),'test-ecosa');
+      assert.deepEqual(await page.locator('#signup-community option').allTextContents(),['Choose your community','Ecosa Connect','Trader Connect test']);
+      await page.locator('.login-card h2').scrollIntoViewIfNeeded();
+      await page.screenshot({path:path.join(output,name+'-registration.png')});
+      await page.getByLabel('Choose your community',{exact:true}).selectOption('community-ecosa');
+      assert.equal(await page.locator('#signup-community').inputValue(),'community-ecosa');
       assert.equal(await page.getByText('Join Trader Connect as a trader',{exact:true}).count(),0);
       await page.locator('#signup-community').scrollIntoViewIfNeeded();
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
