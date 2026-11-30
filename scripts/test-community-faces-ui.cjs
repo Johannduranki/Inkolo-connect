@@ -24,12 +24,23 @@ async function main() {
       const faces = page.locator('app-community-faces .face');
       assert.equal(await page.locator('.support a').getAttribute('href'), 'mailto:info@duranki.network');
       assert.equal(await faces.count(), 12);
+      assert.match(await page.locator('.form-panel').evaluate(el => getComputedStyle(el).animationName), /brand-colour-shadows$/);
+      assert.equal(await page.locator('.login-card').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      assert.equal(await page.locator('.form-panel').evaluate(el => getComputedStyle(el).animationName), 'none');
+      await page.emulateMedia({reducedMotion:'no-preference'});
       assert.equal(await page.locator('.community-invitation p').count(), 0);
       assert.equal(await page.locator('.community-message').textContent(), "Together, we're building a future of opportunity and financial inclusion.");
       assert.equal(await page.locator('.brand-slogan').count(), 0);
       assert.equal(await page.locator('.brand-panel').getByText('Join a community', {exact:true}).count(), 0);
       assert.equal(await page.locator('.brand-panel').getByText('Sign in / Register', {exact:true}).count(), 0);
       if (width > 800 && height > 500) {
+        assert.match(await page.locator('.brand-panel').evaluate(el => getComputedStyle(el).animationName), /brand-colour-shadows$/);
+        const initialPosition = await page.locator('.brand-panel').evaluate(el => getComputedStyle(el).backgroundPosition);
+        await page.waitForFunction(position => getComputedStyle(document.querySelector('.brand-panel')).backgroundPosition !== position, initialPosition);
+        await page.emulateMedia({reducedMotion:'reduce'});
+        assert.equal(await page.locator('.brand-panel').evaluate(el => getComputedStyle(el).animationName), 'none');
+        await page.emulateMedia({reducedMotion:'no-preference'});
         const boxes = await faces.evaluateAll(elements => elements.map(element => {
           const {x,y,width,height} = element.getBoundingClientRect();
           return {x,y,width,height};
@@ -37,6 +48,8 @@ async function main() {
         assert(Math.max(...boxes.map(box => box.width)) >= (height > 700 ? 80 : 50), 'Featured portraits fit available height');
         const invitation = await page.locator('.community-invitation').boundingBox();
         assert(invitation.y >= 0, 'Invitation fits above portraits');
+        const firstFaceTop = Math.min(...boxes.map(box => box.y));
+        assert(firstFaceTop - invitation.y - invitation.height >= 25, 'Heading has clear space before portraits');
         assert.match(await page.locator('.community-invitation').innerText(), /Join the movement/);
         const logoBox = await page.locator('.logo-frame').boundingBox();
         assert(Math.abs(logoBox.width-logoBox.height)<1, 'Logo frame must remain a circle');

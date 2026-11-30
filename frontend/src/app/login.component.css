@@ -66,7 +66,7 @@
 
 .support {
   margin: 0;
-  color: #9ebdce;
+  color: #cce4ee;
   font-size: 0.86rem;
 }
 
@@ -85,9 +85,9 @@
   display: grid;
   padding: 2rem;
   place-items: center;
-  background:
-    radial-gradient(circle at 80% 10%, rgba(65, 223, 244, 0.12), transparent 24rem),
-    var(--inkolo-ice);
+  background: linear-gradient(125deg, #edf6ff 0%, #ccecf3 35%, #dce8fa 65%, #e8f7fa 100%);
+  background-size: 300% 300%;
+  animation: brand-colour-shadows 24s ease-in-out infinite alternate;
 }
 
 .login-card {
@@ -777,7 +777,9 @@ button:disabled {
     gap: 16px;
     min-width: 0;
     padding: 32px;
-    background: #103c64;
+    background: linear-gradient(125deg, #082d4b 0%, #07566b 35%, #123c73 65%, #063c52 100%);
+    background-size: 300% 300%;
+    animation: brand-colour-shadows 24s ease-in-out infinite alternate;
   }
   .brand-photo-bubbles {
     position: static;
@@ -834,6 +836,19 @@ button:disabled {
   .brand-photo-bubbles { display: none; }
   .brand-panel { padding: 16px; }
   .brand-slogan { font-size: 1.1rem; }
+}
+@media (min-width: 801px) and (min-height: 850px) {
+  .community-invitation { transform: translateY(-32px); }
+}
+@media (min-width: 801px) and (max-height: 849px) {
+  .community-invitation { margin-bottom: 16px; }
+}
+@keyframes brand-colour-shadows {
+  from { background-position: 0% 20%; }
+  to { background-position: 100% 80%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-panel, .form-panel { animation: none; background-position: 50% 50%; }
 }
 .address-fields { min-width: 0; margin: 20px 0; padding: 0; border: 0; }
 .address-fields legend { margin-bottom: 12px; font-weight: 700; }
