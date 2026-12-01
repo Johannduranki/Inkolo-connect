@@ -1,3 +1,5 @@
+import { communityDisplayRow } from './community-display-names.js';
+
 export const inkoloTenantId = 'tenant-inkolo';
 export const legacyTraderTenantId = 'tenant-trader-connect';
 // Keep existing identifiers so bookmarks, subscriptions and training records survive.
@@ -7,6 +9,8 @@ export const isTraderCommunity = row => row?.tenantId === legacyTraderTenantId |
   [traderCommunityId, traderMemberCommunityId].includes(row?.id);
 
 export function communityHierarchy(tenants = [], communities = []) {
+  tenants = tenants.map(communityDisplayRow);
+  communities = communities.map(communityDisplayRow);
   const traders = communities.filter(isTraderCommunity);
   const oldTenant = tenants.find(t => t.id === legacyTraderTenantId);
   const parent = tenants.find(t => t.id === inkoloTenantId);

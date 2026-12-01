@@ -3,6 +3,7 @@ import multer from 'multer';
 import { createHash } from 'node:crypto';
 import { platformAdmin, permissionsFor, tenantDirectory, communityPermissions } from './tenant-access.js';
 import { legacyTraderTenantId } from './trader-community-hierarchy.js';
+import { communityDisplayRow } from '../../frontend/public/community-display-names.js';
 
 export function imageType(bytes){
   if(bytes.length<24)throw Error('Choose a PNG or JPG image.');
@@ -27,7 +28,7 @@ export function imageType(bytes){
 export function brandingDirectory(state){
   const rows=[...tenantDirectory(state).map(t=>({kind:'tenant',id:t.id,name:t.name,tenantId:t.id})),...(state.importedCommunities||[]).map(c=>({kind:'community',id:c.platformCommunityId||c.id,aliases:[...new Set([c.id,...(c.aliases||[])])],name:c.name,tenantId:c.tenantId}))];
   for(const row of state.brandingDirectory||[])if(!rows.some(r=>r.kind===row.kind&&r.id===row.id))rows.push(row);
-  return rows;
+  return rows.map(communityDisplayRow);
 }
 export function createBrandingRouter({requireAuth,resolveUser,readState,updateState}){
   const router=express.Router();

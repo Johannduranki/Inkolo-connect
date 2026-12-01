@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
 import { MemberCommunityService } from './core/services/member-community.service';
 import { RoleService, UserRole } from './core/services/role.service';
+import { communityDisplayRow } from '../../public/community-display-names';
 
 @Component({
   selector: 'app-login',
@@ -181,16 +182,20 @@ export class LoginComponent {
   readonly postalCode = new FormControl('', { nonNullable: true, validators: [Validators.maxLength(20)] });
   readonly country = new FormControl('South Africa', { nonNullable: true, validators: [Validators.maxLength(100)] });
   readonly password = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1024)] });
+  readonly confirmPassword = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1024)] });
   readonly errorMessage = signal('');
   readonly selectedCommunity = new FormControl('',{nonNullable:true});
   readonly registrationCommunities = signal<{id:string;name:string;tenantName:string}[]>([]);
   readonly communityChoicesError = signal(false);
   readonly mode = signal<'login' | 'register'>('login');
   setMode(mode: 'login' | 'register'): void {
+    if (this.loading() || this.mode() === mode) return;
     this.lookupVersion++;
     this.existingAccount.set(false);
     this.mode.set(mode);
     this.errorMessage.set('');
+    this.password.reset('');
+    this.confirmPassword.reset('');
     this.firstName.markAsUntouched();
     this.lastName.markAsUntouched();
     this.telephoneNumber.markAsUntouched();
@@ -199,6 +204,7 @@ export class LoginComponent {
       this.http.get<{communities:{id:string;name:string;tenantName:string}[]}>(`${environment.apiUrl}/auth/registration-communities`)
         .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next:result => this.registrationCommunities.set(result.communities
+            .map(communityDisplayRow)
             .map(community => ({...community, name: community.id === 'community-ecosa' && community.name.trim().toLowerCase() === 'ecosa' ? 'Ecosa Connect' : community.name}))
             .sort((a,b) => a.name.localeCompare(b.name, 'en', {sensitivity:'base'}) || a.id.localeCompare(b.id))),
           error:() => { this.communityChoicesError.set(true); this.registrationCommunities.set([]); this.selectedCommunity.setValue(''); }
@@ -226,11 +232,15 @@ export class LoginComponent {
       }
       this.idNumber.markAsTouched();
       if (this.privacyAccepted.invalid || this.idNumber.invalid || this.gender.invalid || this.idOcrBusy()) return;
-      if (this.password.value.length < 15) { this.errorMessage.set('Use a password of at least 15 characters.'); return; }
+      if ([...this.password.value].length < 15) { this.errorMessage.set('Use a password of at least 15 characters.'); return; }
+      this.confirmPassword.markAsTouched();
+      if (this.confirmPassword.invalid || this.confirmPassword.value !== this.password.value) {
+        this.errorMessage.set('The passwords do not match.'); return;
+      }
     }
 
     if (
-      (this.mode() === 'register' && !this.existingAccount() && (this.firstName.invalid || this.lastName.invalid || this.password.value.length < 15)) ||
+      (this.mode() === 'register' && !this.existingAccount() && (this.firstName.invalid || this.lastName.invalid)) ||
       this.password.invalid ||
       this.telephoneNumber.invalid ||
       this.loading()

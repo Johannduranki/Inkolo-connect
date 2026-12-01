@@ -7,6 +7,7 @@ import { AuthService, User } from '../../auth.service';
 import { RoleService } from '../../core/services/role.service';
 import { RoleSwitcherComponent } from '../../shared/components/role-switcher/role-switcher.component';
 import { AccountingService } from './accounting.service';
+import { communityDisplayName } from '../../../../public/community-display-names';
 
 type AccountingView = 'overview' | 'receivables' | 'payables' | 'employees' | 'payments' | 'invoices' | 'ledger' | 'statements' | 'loans' | 'reconciliation' | 'funds' | 'codes';
 type LedgerType = 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense';
@@ -130,6 +131,7 @@ interface AccountingPayment {
   styleUrls: ['./accounting-dashboard.component.css', './accounting-dashboard-extensions.component.css']
 })
 export class AccountingDashboardComponent implements OnDestroy {
+  readonly entityLabel = (name: string) => communityDisplayName('tenant-zuc', name);
   private snapshotRequest?: Subscription;
   private revision = 0;
   readonly loadError = signal('');

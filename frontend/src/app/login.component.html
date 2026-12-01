@@ -142,10 +142,14 @@
         </section>
       }
 
-      <label for="accountPassword">{{ "Password" | translate }}</label>
+      <label for="accountPassword">{{ (mode() === 'register' && !existingAccount() ? 'Create your password' : 'Password') | translate }}</label>
       <input id="accountPassword" type="password" [formControl]="password"
-        [attr.autocomplete]="mode() === 'register' && !existingAccount() ? 'new-password' : 'current-password'" maxlength="1024">
-      <p class="field-help">{{ mode() === 'register' && !existingAccount() ? ('Use at least 15 characters.' | translate) : ('Use the password assigned to your telephone-number login.' | translate) }}</p>
+        [attr.autocomplete]="mode() === 'register' && !existingAccount() ? 'new-password' : 'current-password'" maxlength="1024" aria-describedby="password-help">
+      <p id="password-help" class="field-help">{{ mode() === 'register' && !existingAccount() ? ('Choose your own password. Use at least 15 characters.' | translate) : ('Enter your account password.' | translate) }}</p>
+      @if (mode() === 'register' && !existingAccount()) {
+        <label for="confirmAccountPassword">{{ 'Confirm your password' | translate }}</label>
+        <input id="confirmAccountPassword" type="password" [formControl]="confirmPassword" autocomplete="new-password" maxlength="1024">
+      }
       @if (mode() === 'login' || existingAccount()) {
         <button type="button" class="recovery-link" [disabled]="loading()" (click)="recoveryOpen.set(true); password.reset()">{{ 'Forgot password?' | translate }}</button>
       }

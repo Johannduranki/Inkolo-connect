@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { MysqlPlatformStore } from './mysql-platform-store.js';
+import { communityDisplayState } from './community-display-state.js';
 
 export const platformStorage = 'mariadb';
 let sqlStore;
@@ -23,7 +24,7 @@ function readyStore() {
 }
 
 export function readPlatformState() {
-  return readyStore().read();
+  return communityDisplayState(readyStore().read());
 }
 
 export function updatePlatformState(mutator) {

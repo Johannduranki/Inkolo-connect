@@ -4,7 +4,7 @@ export const normalizeImportPhone=value=>{
   return digits.startsWith('27')&&digits.length===11?'0'+digits.slice(2):digits;
 };
 export const coreCommunityMapping={
-  1:{id:'community-zuc',tenantId:'tenant-zuc',tenantName:'ZUC',name:'ZUC Community',type:'Church'},
+  1:{id:'community-zuc',tenantId:'tenant-zuc',tenantName:'Zion Unity Connect',name:'Zion Unity Connect',type:'Church'},
   2:{id:'trader-ilembe',platformCommunityId:'community-ilembe-traders',tenantId:'tenant-inkolo',tenantName:'Inkolo Connect',name:'Trader Connect',type:'Traders'},
   16:{id:'community-core-inkolo',tenantId:'tenant-inkolo',tenantName:'Inkolo Connect',name:'Inkolo Connect',type:'General'}
 };

@@ -1,6 +1,7 @@
 import express from 'express';
 import { brandingDirectory } from './branding.js';
 import { tenantDirectory } from './tenant-access.js';
+import { communityDisplayRow } from '../../frontend/public/community-display-names.js';
 
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
 export function joinableCommunities(state) {
@@ -44,7 +45,7 @@ export function registerCommunityMember(state, userId, communityId) {
     (state.communityRegistrationAudit ??= []).push({actorId:String(userId), communityId:id,
       tenantId:community.tenantId, action:'SELF_JOIN', at:new Date().toISOString()});
   }
-  return {alreadyMember:!!existing, membership, roles:user.roles};
+  return {alreadyMember:!!existing, membership:communityDisplayRow(membership), roles:user.roles};
 }
 export function createCommunityRegistrationRouter({requireAuth, resolveUser, readState, updateState, databaseAvailable}) {
   const router = express.Router();

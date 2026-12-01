@@ -17,12 +17,15 @@
       "backend/test/password-recovery.test.js",
       "backend/integration/password-recovery-http.test.js",
       "backend/test/registration-details.test.js",
+      "scripts/test-registration-persistence.mjs",
       "backend/test/identity-ocr-security.test.js"
     ],
     "dependsOn": [],
     "operations": {
       "Registration": [
         "Capture and review ID details",
+        "Choose and confirm the member's own password",
+        "Persist account, consent and membership in MariaDB",
         "Reject duplicate signups"
       ],
       "Authentication": [

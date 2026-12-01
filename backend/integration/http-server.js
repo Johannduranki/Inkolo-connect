@@ -1,5 +1,7 @@
 import dotenv from 'dotenv';
 import { integrationEnvironment } from './http-harness.js';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
 
 integrationEnvironment();
 // App config imports dotenv itself. Disable file loading before importing app code.
@@ -10,11 +12,16 @@ try {
   await verifyDatabase();
   const { createApp } = await import('../src/app.js');
   const { updatePlatformState } = await import('../src/platform-store.js');
+  const server = createServer();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const url = `http://127.0.0.1:${server.address().port}`;
+  // Use the actual isolated origin so browser POSTs exercise the normal CORS checks.
+  process.env.FRONTEND_ORIGIN = url;
   const app = createApp({ databaseAvailable: true, accountStorage: 'platform' });
   await app.locals.storageReady;
-  const server = app.listen(0, '127.0.0.1', () => {
-    process.send({ type: 'ready', url: `http://127.0.0.1:${server.address().port}` });
-  });
+  server.on('request', app);
+  process.send({ type: 'ready', url });
   server.on('error', error => { throw error; });
   process.on('message', async message => {
     if (message.type === 'disconnect') {

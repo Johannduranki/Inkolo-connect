@@ -3,7 +3,8 @@
     "Registration": [
       1,
       2,
-      3
+      3,
+      "Verify persistence only with an authorised synthetic account in a disposable database: register using the form's chosen password, sign out, restart the isolated API and sign in again. Check the database hash, profile, consent and community association. A failed duplicate signup must not replace the existing credential; unavailable storage must not claim success. Never run migration, bootstrap or reset scripts against the working database for this check."
     ],
     "Authentication": [
       1,

@@ -2,6 +2,7 @@ import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { hashPassword } from './password-security.js';
 import { inkoloTenantId, legacyTraderTenantId, traderCommunityId, traderMemberCommunityId } from './trader-community-hierarchy.js';
+import { communityDisplayRow } from '../../frontend/public/community-display-names.js';
 
 export const tenantPermissions = {
   'grants.disburse': 'Disburse Trader Connect grants',
@@ -18,7 +19,7 @@ export const platformAdmin = user => user?.status === 'active' && user.roles?.so
 export function tenantDirectory(state) {
   const tenants = new Map((state.importedCommunities || []).map(c => [c.tenantId, { id: c.tenantId, name: c.tenantName }]));
   for (const tenant of state.tenantAccessDirectory || []) tenants.set(tenant.id, tenant);
-  return [...tenants.values()];
+  return [...tenants.values()].map(communityDisplayRow);
 }
 export function permissionsFor(state, user, tenantId) {
   if (!tenantDirectory(state).some(t => t.id === tenantId) || user?.status !== 'active') return [];

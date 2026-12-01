@@ -21,6 +21,8 @@
     ],
     "steps": [
       "Select Language / Ulimi and choose Member login or Register.",
+      "The community selector displays Zion Unity Connect, never ZUC or Zion Unity Connect Community, in alphabetical order. The existing community ID stays unchanged; do not create a duplicate community to change its label.",
+      "FaithBridge Connect now displays as MK Chaplains Connect in its alphabetical position. It remains the same community under Ingwe Connect, with its existing identifier, memberships, services and logo. A name-only change does not update wording embedded inside a logo image or create a new community.",
       "The Duranki logo sits to the left of the language selector above Account Access, separated by a clear gap. On very narrow screens they stack without overlapping. The form has only one Duranki logo; this positioning does not change language or authentication behaviour.",
       "After an authorised local community setup, verify its exact parent tenant and active registration availability using the public directory, then confirm its name and alphabetical placement in the registration selector. Selecting an option for verification must not submit a new account. Community creation does not create an administrator or assign paid services.",
       "Login and registration use local system typography, softly bevelled frames and inset field borders. Keyboard focus is highlighted. These visual changes do not change validation or submit behaviour.",
@@ -32,6 +34,8 @@
       "Member login: enter the registered telephone number and password, then Continue. Follow MFA when requested.",
       "Forgot password: use the registered WhatsApp number, enter the six-digit code within 10 minutes, enter and confirm a password of at least 15 characters, then sign in again. A new code replaces the old one. Rate limits, expiry, unavailable service or administrative review must not be bypassed.",
       "Register: review uploaded ID extraction and required personal/contact fields; correct OCR mistakes before submission. Do not use real identity documents in automated tests.",
+      "For a new registration, enter your own password in Create your password and repeat it in Confirm your password. Use at least 15 characters; matching entries are required. The platform does not assign a password. Switching between Member login and Register clears password fields. Existing members use their current password or Forgot password instead of registering again.",
+      "Registration uses persistent MariaDB storage for the account, profile, consent and selected membership, and stores a salted password hash rather than the password. A database outage must return an error, not a simulated success. Local accounts and Johann's dev accounts live in separate databases; deploying code does not transfer personal records.",
       "Use Choose your community to select from all registration-eligible communities, sorted alphabetically without tenant suffixes. The legacy Ecosa label for community-ecosa displays as Ecosa Connect without changing its ID or memberships. Only active/configured communities are offered. The empty placeholder does not join a community; community selection does not pay subscription fees or grant staff roles. A community present locally may require separate authorised configuration on the dev server; code deployment does not transfer community records.",
       "An incorrect credential message requires checking the account details; Service temporarily unavailable requires an availability investigation, not guessing more passwords.",
       "After login verify the displayed account and destination role/community. Sign out if it is not the intended account."
@@ -99,6 +103,8 @@
     "steps": [
       "Use the role switcher to select Platform Admin, then Refresh to load the directory.",
       "Open the intended tenant from Tenants; confirm its identity before managing users or assignments.",
+      "Legacy ZUC tenant/community labels display as Zion Unity Connect in directories, memberships, headings and cached workspace settings. This is a display mapping: existing IDs, access grants, membership records, subscriptions, domain names and historical audit/financial data are retained. A rename does not move the community to another tenant.",
+      "For the former FaithBridge Connect community, verify the displayed name MK Chaplains Connect and the unchanged Ingwe Connect parent. Retain the existing community identifier and branding; do not create a second community, reassign members or rewrite payment history to rename it.",
       "Open a community under Community reports to inspect scoped reporting.",
       "Use the navigation links to Service pricing, users, branding, Treasury and other administration areas. Follow the relevant linked SOP before modifying data.",
       "Never use a demonstration/Not connected screen to create financial or provider records. Do not reset accounts as a routine navigation test."
@@ -245,6 +251,7 @@
     ],
     "steps": [
       "Select the reporting entity and period before interpreting Overview, statements or the ledger.",
+      "Legacy ZUC entity labels display as Zion Unity Connect. Selector values and accounting short codes remain unchanged so existing records still match. Do not rewrite historical invoices or post transactions to perform a name change.",
       "Use Short-code register to identify active entity codes. Create an approved code before a new entity payment or employee import.",
       "Employees & payroll: download the CSV template, populate approved values, inspect the preview and upload only authorised rows. This registers costs; it does not run bank payroll.",
       "Money to receive/pay and Invoices are inspection surfaces. Mark paid currently reports that payment verification is not connected and makes no change.",
