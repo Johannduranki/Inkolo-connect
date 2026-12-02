@@ -2,7 +2,9 @@
   "stepup-history.html": {
     "title": "StepUp Boost historical review",
     "role": "Platform Admin or verified linked member",
-    "services": ["finance-products"],
+    "services": [
+      "finance-products"
+    ],
     "steps": [
       "Open /dashboard/stepup-boost. Check the source backup date and Collections disabled banner.",
       "Platform Admin can search source users and select View history; members can only view their verified linked account. Include members without loan history to inspect the complete source user directory.",
@@ -10,7 +12,9 @@
       "For a separately approved read-only identity link, use the primary account. Preserved membership and subscription tables show each source account and original record separately. They do not create new subscriptions, sum balances or enable collections. An inactive account stays inactive.",
       "No collections, record editing or new lending are available. If data is unavailable or the account link fails, stop and request review without changing credentials or retrying payment."
     ],
-    "exceptions": ["Outstanding amounts are unverified; the workspace does not calculate a collectible balance."],
+    "exceptions": [
+      "Outstanding amounts are unverified; the workspace does not calculate a collectible balance."
+    ],
     "result": "Historical evidence is visible without modifying members, wallets, repayment history or subscriptions."
   },
   "/login": {
@@ -334,12 +338,14 @@
       "funeral"
     ],
     "steps": [
-      "Set Cover identity, upload the correct logo or deliberately Remove logo.",
-      "Choose Add plan or edit the existing Single/Family plan, prices and family eligibility/child limit.",
-      "Review member selling price and all enabled plans before Save configuration.",
-      "Reload and verify the saved values. An existing application retains its recorded quote; changing a plan is not a premium debit."
+      "Choose the intended Cover catalogue. Default plans remain separate from The Church Funeral Plan.",
+      "Review cover name, logo, enabled prices and family eligibility. Church plans have four cover tiers and a fixed three-child family limit; unknown costs stay blank.",
+      "Save configuration and Reload. Existing application quotes and payments do not change.",
+      "In Community assignment select the community and catalogue, then Save assignment. Only Duranki platform admins can perform these writes. Also check the tenant's Duranki service assignment."
     ],
-    "exceptions": [],
+    "exceptions": [
+      "A stale revision or assignment requires reload; do not overwrite a newer configuration."
+    ],
     "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
   },
   "funeral-application.html": {
@@ -349,13 +355,16 @@
       "funeral"
     ],
     "steps": [
-      "Choose Single or Family and verify the plan name and monthly selling price.",
-      "Review reused member details. Supply only missing required information; family applicants enter allowed spouse/children and optional IDs/contact as needed.",
-      "Confirm and Submit funeral cover application. This records the application, not the payment or active insurance.",
-      "Pay monthly premium from wallet separately after reviewing the amount. Check the paid-through result.",
-      "Cancel application is not automatic refund or provider cancellation. Escalate policy or payment corrections through authorised review."
+      "Choose Single or Family and the cover amount. Verify the monthly price and listed benefits.",
+      "Check reused member details, contact/address and nominated beneficiary. Family applicants may add a spouse and up to three children; children accept ID or birth date, and ages 21-25 require studying confirmation.",
+      "Confirm details, select Review application, edit where needed, and submit. Stillborn benefit is separate from the three living-child entries.",
+      "Church-plan applications open Cycle Pay for the exact saved premium. Legacy applications keep their existing wallet payment option. Submission itself does not charge.",
+      "After a provider-signed confirmation check payment status. Keep cover pending provider acceptance. Cancel application retains history and does not automatically refund."
     ],
-    "exceptions": [],
+    "exceptions": [
+      "Full insurer policy terms remain outstanding; this journey is not proof of accepted insurance.",
+      "Disabled Cycle configuration leaves the premium unpaid. Do not enter card details into Duranki."
+    ],
     "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."
   },
   "wholesaler-orders.html": {
@@ -475,7 +484,8 @@
       "For provider checkout, read readiness before continuing and complete only the approved hosted provider flow.",
       "Admin: check Provider configuration and use Create request with the authorised member/community, amount, unique reference and description.",
       "Refresh Payment register and inspect status and allocation; export only displayed authorised records privately.",
-      "Do not infer success from a browser redirect. Reconcile the verified provider event before recognising access or funding."
+      "Do not infer success from a browser redirect. Reconcile the verified provider event before recognising access or funding.",
+      "For a funeral-premium link, review the saved application, community, monthly amount and one-payment consent. Continue to Cycle Pay only when configured. Refresh uses verified server status; URL parameters never mark payment paid. Sandbox confirmations leave live premiums unpaid. The same application/period reuses its payment request."
     ],
     "exceptions": [],
     "result": "The saved or displayed result must match the selected account and scope. Check the stated limitations before treating it as operational evidence."

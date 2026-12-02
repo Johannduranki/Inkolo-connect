@@ -32,6 +32,7 @@ import { logger, requestLogging, errorDetails } from './logger.js';
 import { createTreasuryRouter } from './treasury-api.js';
 import { resolveTreasuryIdentity } from './treasury-identity.js';
 import { createCycleRouter } from './cycle-api.js';
+import { FuneralCycleBilling } from './funeral-cycle-billing.js';
 import {createStepupRouter} from './stepup-api.js';
 import {MysqlStepupHistory} from './mysql-stepup-history.js';
 import {AccountIdentityLinks} from './account-identity-links.js';
@@ -300,7 +301,8 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
   const cycleStorage='mariadb',heritageStorage='mariadb';
   const cycleStore = new MysqlCycleStore(getPool());
   const cycleBilling=new MysqlCycleBilling({store:cycleStore,readState:readPlatformState,updateState:updatePlatformState,config:cycleConfig,identityLinks,serviceReady:async(code,c)=>!['trader-training','grant-distribution'].includes(code)||(await trainingStore.list()).some(p=>p.community_id===c.id&&p.state==='PUBLISHED')});
-  app.use('/api/cycle',createCycleRouter({requireAuth,resolveUser:resolveMfaUser,store:cycleStore,billing:cycleBilling,identityLinks,databaseAvailable,paymentMethods:new CyclePaymentMethods({store:cycleStore,config:cycleConfig})}));
+  const funeralBilling=new FuneralCycleBilling({store:cycleStore,readState:readPlatformState,updateState:updatePlatformState,config:cycleConfig,identityLinks});
+  app.use('/api/cycle',createCycleRouter({requireAuth,resolveUser:resolveMfaUser,store:cycleStore,billing:cycleBilling,funeralBilling,identityLinks,databaseAvailable,paymentMethods:new CyclePaymentMethods({store:cycleStore,config:cycleConfig})}));
   app.use('/api/stepup-history',createStepupRouter({requireAuth,resolveUser:resolveMfaUser,identityLinks,store:new MysqlStepupHistory(getPool())}));
   if(!databaseAvailable){let renewing=false;const timer=setInterval(async()=>{if(renewing)return;renewing=true;try{await cycleBilling.renewDue();}catch(error){logger.error('cycle_renewal_failed',errorDetails(error));}finally{renewing=false;}},60000);timer.unref();app.locals.stopCycleBilling=()=>clearInterval(timer);}
   app.use('/api/community-reports',createCommunityReportsRouter({requireAuth,resolveUser:resolveMfaUser,readState:readPlatformState,cycleStore,treasuryStore,databaseAvailable}));

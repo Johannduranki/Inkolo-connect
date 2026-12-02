@@ -129,18 +129,19 @@
   },
   "funeral": {
     "Plans": [
-      "Open /dashboard/funeral-cover as Duranki admin. Set Cover identity and upload the intended logo.",
-      "Add or edit the single/family plan, name, cost/selling price and family limits. Check that markup gives the intended member price.",
-      "Save configuration and Reload to verify. Existing applications retain their accepted price snapshot."
+      1,
+      2
     ],
     "Applications": [
-      2,
       3,
-      4
+      4,
+      5
     ],
     "Premiums": [
-      5,
-      6
+      6,
+      7,
+      8,
+      9
     ]
   },
   "learning": {

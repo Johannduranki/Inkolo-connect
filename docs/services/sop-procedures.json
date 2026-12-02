@@ -42,21 +42,26 @@
     ]
   },
   "funeral": {
-    "role": "Duranki admin for plans; member for applications and premium payment",
+    "role": "Duranki platform admin for configuration and assignments; member for applications and premium payment",
     "route": "/dashboard/funeral-application",
-    "review": "Code-reviewed workflow; provider activation not verified",
+    "review": "Draft operational SOP; local synthetic verification only. Insurer acceptance, policy terms and real Cycle Pay are not certified.",
     "steps": [
-      "Duranki admin: configure enabled single and family plans, cost and selling prices, logo, spouse eligibility and child limit.",
-      "Member: open funeral application in your community and choose the intended plan. Verify the monthly selling price.",
-      "Review reused registration details and supply any missing required fields. Family applicants add the permitted spouse and children; optional IDs and spouse contact are not compulsory.",
-      "Confirm the application details and submit. Submission records the application but does not collect payment or prove insurance.",
-      "Pay the premium separately from the available wallet after reviewing the amount. A retry must not charge the same paid period twice.",
-      "Check paid-through information. Obtain provider confirmation through the authorised insurance process before describing cover as active."
+      "Duranki admin: open /dashboard/funeral-cover and select the catalogue. Keep legacy plans separate. Assign The Church Funeral Plan to the approved community and ensure the parent tenant has funeral-cover assigned at Duranki level.",
+      "Verify the flyer prices: single R54/R62/R70/R78 and family R86/R102/R118/R134 for R20,000/R25,000/R30,000/R35,000 cover respectively. Unknown cost prices remain unconfigured, not assumed zero. Save and reload.",
+      "Member: open funeral cover from the joined community. Choose Single or Family, then the cover amount. Review the monthly premium and benefits.",
+      "Review reused member details and complete missing contact/address and beneficiary details. Family cover allows an optional spouse (18-80) and up to three living children. Enter a child ID or birth date; a supplied valid ID derives the birth date. Confirm studying for ages 21-25. Stillborn cover is a separate benefit, not a fourth child application row.",
+      "Confirm the displayed amount, open Review application and check all people and contact details. Edit if needed, then submit. The saved application is unpaid and awaits provider confirmation.",
+      "Church-plan applications continue to /payments/cycle with the funeral-premium purpose and saved application/community. Review the amount and consent to one monthly premium. Card details stay on Cycle Pay. No automatic debits are authorised. Repeat attempts reuse the same request for that application/period.",
+      "Only a valid signed Cycle confirmation marks a live premium paid. A return URL is not confirmation. Sandbox receipts do not mark live premiums paid or change wallets. An unresolved payment, refund or chargeback needs administrator review, not a new payment.",
+      "Legacy applications retain their original quoted price and wallet payment method. Use their existing wallet button, not the church-plan Cycle flow. No funds are moved by changing catalogue assignments.",
+      "Check the paid-through date and obtain provider acceptance before describing cover as active. Cancel application preserves history; it is not an automatic refund or insurer cancellation."
     ],
     "exceptions": [
-      "Insufficient balance: do not retry with a different amount.",
-      "Application cancellation is not proof of a premium refund or insurer cancellation.",
-      "Provider confirmation remains separate from wallet payment."
+      "Missing provider policy/application terms: keep cover pending; do not invent waiting periods, exclusions or approval.",
+      "Cycle Pay disabled: application can be saved and the payment area opened, but no payment is taken. Obtain approved provider configuration/testing before enabling collections.",
+      "Missing child identity/date, ineligible ages, more than three children, mismatched ID/DOB, stale catalogue or missing beneficiary/contact details: correct and review before submission.",
+      "Duplicate application/payment, changed assignment or wrong community: refresh and review existing records instead of creating a second premium.",
+      "An uncertain or refunded payment requires reconciliation. Never alter wallet balances or activate insurance manually to bypass it."
     ]
   },
   "subscriptions": {

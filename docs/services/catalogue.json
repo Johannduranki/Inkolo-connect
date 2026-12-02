@@ -283,20 +283,27 @@
     "entryPoints": [
       "backend/src/funeral-applications.js",
       "backend/src/funeral-cover-config.js",
-      "frontend/public/funeral-application.js"
+      "frontend/public/funeral-application.js",
+      "backend/src/funeral-catalogue.js",
+      "backend/src/funeral-cycle-billing.js",
+      "frontend/public/funeral-payment.js"
     ],
     "tests": [
       "backend/test/funeral-applications.test.js",
-      "backend/test/funeral-cover-config.test.js"
+      "backend/test/funeral-cover-config.test.js",
+      "backend/test/church-funeral.test.js",
+      "backend/integration/funeral-cycle.test.js"
     ],
     "dependsOn": [
       "catalogue",
-      "wallet"
+      "wallet",
+      "cycle-pay"
     ],
     "operations": {
       "Plans": [
         "Price individual and family cover",
-        "Configure dependants"
+        "Configure dependants",
+        "Assign a catalogue to a community"
       ],
       "Applications": [
         "Reuse registered member details",
@@ -304,7 +311,8 @@
       ],
       "Premiums": [
         "Collect wallet premium",
-        "Distinguish paid from insured"
+        "Distinguish paid from insured",
+        "Collect a verified one-month Cycle premium without activating insurance"
       ]
     }
   },

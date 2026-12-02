@@ -1,4 +1,5 @@
 (() => {
+  if(new URLSearchParams(location.search).get('purpose')==='funeral-premium')return;
   if(location.pathname.replace(/\/$/,'')!=='/payments/cycle')return;
   const $=id=>document.getElementById(id),query=new URLSearchParams(location.search);
   let data,purpose=query.get('purpose')==='wallet-top-up'?'wallet-top-up':'subscription',key=crypto.randomUUID(),busy=false;

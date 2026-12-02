@@ -52,9 +52,11 @@ test('cancellation during asynchronous eligibility prevents renewal dispatch', a
 test('membership or service revocation during eligibility prevents payment creation', async (t) => {
     for (const revoke of [f => { f.state.memberCommunities = []; }, f => { f.state.cycleServiceAvailability.tenants[0].serviceCodes = []; }, f => { f.state.users[0].status = 'inactive'; }]) {
         const f = await fixture(t);
-        let release;
-        f.billing.serviceReady = () => new Promise(resolve => { release = resolve; });
+        let release, entered;
+        const eligibility = new Promise(resolve => { entered = resolve; });
+        f.billing.serviceReady = () => new Promise(resolve => { release = resolve; entered(); });
         const pending = f.start();
+        await eligibility;
         revoke(f);
         release(true);
         await assert.rejects(pending, { status: 403 });

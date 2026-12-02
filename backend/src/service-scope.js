@@ -1,6 +1,7 @@
 import { tenantDirectory, permissionsFor, platformAdmin, communityPermissions } from './tenant-access.js';
 import { joinableCommunities, findMembership } from './community-registration.js';
 import { inkoloTenantId, legacyTraderTenantId, traderCommunityId, traderAliases } from './trader-community-hierarchy.js';
+import {funeralCatalogue} from './funeral-catalogue.js';
 const fail = (status, message) => { throw Object.assign(Error(message), { status }); };
 const canonical = code => ({'build-up-balance':'marketplace','job-search':'jobs',funeral:'funeral-cover',eduu:'education','catch-a-ride':'deliveries',transport:'deliveries','uif-trader-training':'trader-training',membership:'community-membership'})[code] || code;
 export function serviceScope(state, input = {}) {
@@ -59,7 +60,7 @@ export function serviceEnabled(state, community, code) {
   const active = row => !row?.status || ['active', 'configured'].includes(String(row.status).toLowerCase());
   if (!active(tenantPolicy) || !active(communityPolicy) || (communityPolicy && communityPolicy.tenantId !== community.tenantId) || state.servicePricing?.[code]?.enabled === false) return false;
   const price = state.servicePricing?.[code];
-  if (code === 'funeral-cover') return price?.enabled !== false && !!state.funeralCoverConfig?.plans?.some(plan => plan.enabled);
+  if (code === 'funeral-cover') return price?.enabled !== false && !!funeralCatalogue(state,community)?.plans?.some(plan => plan.enabled);
   return !!price && ['free', 'paid'].includes(price.mode) && price.enabled !== false;
 }
 export function storeServiceSetting(state, userId, code, scopeInput, body, price) {

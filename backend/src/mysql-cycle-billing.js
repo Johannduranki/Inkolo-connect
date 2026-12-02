@@ -93,7 +93,7 @@ export class MysqlCycleBilling {
     }return result;
   });}
   fulfil(id,event){return this.store.tx(async()=>{
-    const row=await this.store.request(id),intent=await this.intent(id);if(!intent||!row)return;
+    const row=await this.store.request(id),intent=await this.intent(id);if(!intent||!row||intent.purpose==='funeral-premium')return;
     await this.identityLinks?.assertWritable(row.user_id);
     if(row.review_required){
       if(intent.subscription_id)await this.store.run("UPDATE cycle_subscription SET state='REVIEW' WHERE id=?",intent.subscription_id);

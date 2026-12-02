@@ -40,3 +40,10 @@ footer{padding-top:28px;justify-content:flex-end}
 #cancel{background:white;color:#963f42;border-color:#dbb6b6;box-shadow:none}
 @media(max-width:700px){header{padding:12px 16px}header nav a{font-size:14px;padding:10px 12px}body>header+div{padding:10px 16px!important}main{padding:24px 16px 32px}h1{font-size:30px}#application>section:first-child,#application>section:last-of-type{padding:20px 16px}#application>section>h2{font-size:21px;gap:10px}.fields{gap:18px}footer button{width:100%}#total{font-size:25px}}
 @media(prefers-reduced-motion:reduce){input,select{transition:none}}
+.benefit-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,auto);gap:10px 20px;font-size:15px;line-height:1.5}
+.benefit-list dt,.benefit-list dd{margin:0;overflow-wrap:anywhere}
+.benefit-list dd{font-weight:600}
+#review-application{border-top:3px solid #55b79c;padding-top:24px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+#review-error{color:#9e3030}
+#benefits p{font-size:14px}

@@ -9,12 +9,12 @@ import { memberCapabilities } from '../../frontend/public/member-service-catalog
 import { readPlatformState } from './platform-store.js';
 import {platformAdmin} from './tenant-access.js';
 
-export function createCycleRouter({requireAuth,resolveUser,store,readState=readPlatformState,config=cycleConfig,billing,paymentMethods,identityLinks}={}){
+export function createCycleRouter({requireAuth,resolveUser,store,readState=readPlatformState,config=cycleConfig,billing,paymentMethods,identityLinks,funeralBilling}={}){
   if (!store) throw Error('A MariaDB cycle store is required.');
   const router=express.Router();
   const methods=paymentMethods;
   router.post('/notifications',rateLimit({windowMs:60000,limit:300,standardHeaders:'draft-7',legacyHeaders:false}),async (req,res,next)=>{
-    try{const cardResult=await methods?.notify(req.body,req.get('x-callback-signature'));if(cardResult)return res.json(cardResult);const result=await store.notify(req.body,req.get('x-callback-signature'),config());const event=JSON.parse(req.body.toString('utf8'));await billing?.fulfil(event.id,event);res.json(result);}catch(error){next(error);}
+    try{const cardResult=await methods?.notify(req.body,req.get('x-callback-signature'));if(cardResult)return res.json(cardResult);const result=await store.notify(req.body,req.get('x-callback-signature'),config());const event=JSON.parse(req.body.toString('utf8'));await funeralBilling?.fulfil(event.id);await billing?.fulfil(event.id,event);res.json(result);}catch(error){next(error);}
   });
   router.use(requireAuth);
   router.use(async(req,res,next)=>{
@@ -26,6 +26,8 @@ export function createCycleRouter({requireAuth,resolveUser,store,readState=readP
   router.post('/payment-methods/setup',rateLimit({windowMs:60000,limit:5,standardHeaders:true,legacyHeaders:false}),async(req,res)=>res.status(201).json(await methods.start(req.auth.sub,req.body||{})));
   router.delete('/payment-methods/:id',rateLimit({windowMs:60000,limit:5,standardHeaders:true,legacyHeaders:false}),async(req,res)=>res.json(await methods.remove(req.auth.sub,req.params.id)));
   router.get('/requests',async(req,res)=>res.json({requests:await requests(req.auth.sub),ready:config().ready}));
+  router.get('/funeral',async(req,res)=>{if(!funeralBilling)return res.status(503).json({message:'Funeral payments are unavailable.'});res.json(await funeralBilling.details(req.auth.sub,req.query.applicationId,req.query.communityId));});
+  router.post('/funeral',rateLimit({windowMs:60000,limit:10,standardHeaders:true,legacyHeaders:false}),async(req,res)=>{if(!funeralBilling)return res.status(503).json({message:'Funeral payments are unavailable.'});res.status(201).json(await funeralBilling.start(req.auth.sub,req.body||{}));});
   router.get('/billing',async(req,res)=>{
     if(!billing)return res.status(503).json({message:'The payment storage adapter must be configured before database cutover.'});
     const state=readState(),settings=billing.settings(),cfg=config(),group=await identityLinks?.forUser(req.auth.sub);
@@ -79,7 +81,7 @@ export function createCycleRouter({requireAuth,resolveUser,store,readState=readP
     }catch(error){next(error);}
   });
   router.post('/requests/:id/checkout',rateLimit({windowMs:60000,limit:10,standardHeaders:'draft-7',legacyHeaders:false}),async(req,res,next)=>{
-    try{const result=await(billing?billing.checkout(req.params.id,req.auth.sub):store.checkout(req.params.id,req.auth.sub,config()));result.signature=signCyclePayload(result.payload,config().paywallKey);res.json(result);}catch(error){next(error);}
+    try{const result=await(funeralBilling&&await funeralBilling.handles(req.params.id)?funeralBilling.checkout(req.params.id,req.auth.sub):billing?billing.checkout(req.params.id,req.auth.sub):store.checkout(req.params.id,req.auth.sub,config()));result.signature=signCyclePayload(result.payload,config().paywallKey);res.json(result);}catch(error){next(error);}
   });
   router.use((error,_req,res,_next)=>res.status(error.status||500).json({message:error.status?error.message:'Cycle payment processing is unavailable. No payment has been confirmed.'}));
   return router;

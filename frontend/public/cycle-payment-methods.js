@@ -1,4 +1,5 @@
 (() => {
+  if(new URLSearchParams(location.search).get('purpose')==='funeral-premium')return;
   if(location.pathname.replace(/\/$/,'')!=='/payments/cycle')return;
   const section=document.createElement('section');section.id='payment-methods';
   section.innerHTML=`<div class="methods-heading"><div><p class="eyebrow">CYCLE PAY</p><h2>My payment methods</h2></div><button id="card-add" type="button" disabled>Add card</button></div>

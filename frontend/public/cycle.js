@@ -1,4 +1,5 @@
 (() => {
+  if(new URLSearchParams(location.search).get('purpose')==='funeral-premium')return;
   const $=id=>document.getElementById(id),admin=location.pathname==='/dashboard/cycle',tenantId=new URLSearchParams(location.search).get('tenantId');
   let requests=[],communities=[],ready=false;
   const token=()=>sessionStorage.getItem('duranki_access_token')||localStorage.getItem('duranki_access_token')||'';
