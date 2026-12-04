@@ -17,6 +17,7 @@ import { applyCommunityPalette } from './community-theme.js';
   function service(){return community()?.services.find(s=>s.code===$('billing-service').value);}
   function showCommunity(c){
     applyCommunityPalette(document.body,c?.communityPalette);
+    window.dispatchEvent(new Event('duranki-payment-community'));
     const dashboardLink=document.querySelector('header nav a[data-member-dashboard],header nav a[href="/dashboard/member"]');
     if(dashboardLink){dashboardLink.dataset.memberDashboard='true';dashboardLink.href=c?'/dashboard/member?communityId='+encodeURIComponent(c.id):'/dashboard/member';}
     const communityLabel=$('payment-community-name');

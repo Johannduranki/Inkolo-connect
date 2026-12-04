@@ -1,11 +1,21 @@
-:host(header.compact-member-bar) {
+body:has(duranki-payment-header > header.compact-member-bar) {--member-bar-height:4.25rem;padding-top:var(--member-bar-height)}
+duranki-payment-header:has(>header.compact-member-bar) ~ header {display:none}
+body.community-themed duranki-payment-header header.compact-member-bar {background:color-mix(in srgb,var(--community-secondary) 8%,white)}
+duranki-payment-header header.compact-member-bar {font-family:"Segoe UI",system-ui,sans-serif}
+header.compact-member-bar {
   box-sizing:border-box; position:fixed; inset:0 0 auto; z-index:20;
   display:grid; grid-template: "platform community account" 1fr / minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);
   align-items:center; height:var(--member-bar-height); min-height:0; margin:0;
   padding:2px clamp(10px,2.5%,32px); gap:6px; background:#fff;
   color:var(--brand-ink,#163948); border-bottom:2px solid var(--community-secondary,#248079);
-}
+
 .platform-mark,.community-mark,.account-trigger {min-width:0;display:flex;align-items:center}
+.member-actions {grid-area:account;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.my-community-button {box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px 10px;color:var(--brand-ink,#163948);background:white;border:1px solid #b5c7ce;border-radius:6px;text-decoration:none;font:650 14px/1.15 "Segoe UI",system-ui,sans-serif;white-space:nowrap}
+.my-community-button:hover {background:#eff5f6}
+.home-symbol {font:26px/1 "Segoe UI Symbol",sans-serif}
+@media(max-width:820px){.home-label{display:none}.my-community-button{min-width:40px;padding:3px}}
+@media(max-width:410px){.member-actions{gap:3px}.member-actions .account-trigger{padding:3px 5px;min-width:38px}.member-actions .chevron{display:none}}
 .platform-mark {grid-area:platform;gap:10px}
 .platform-mark a {display:flex;gap:8px;align-items:center;max-width:100%;min-width:0;min-height:44px;text-decoration:none;color:inherit}
 .platform-mark img {width:54px;height:44px;object-fit:contain;flex:none}
@@ -36,4 +46,5 @@
   .account-label {display:none}
   .community-mark strong {font-size:12px}
   .community-mark .community-brand-logo {height:29px}
+}
 }

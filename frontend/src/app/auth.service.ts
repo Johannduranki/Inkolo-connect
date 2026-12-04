@@ -101,8 +101,8 @@ export class AuthService {
     return this.http.get<User>(`${this.apiUrl}/auth/me`);
   }
 
-  getSubscriptions(): Observable<ServiceSubscription[]> {
-    return this.http.get<ServiceSubscription[]>(`${this.apiUrl}/subscriptions?communityId=${encodeURIComponent(new URLSearchParams(location.search).get('communityId')||'')}`);
+  getSubscriptions(communityId=new URLSearchParams(location.search).get('communityId')||''): Observable<ServiceSubscription[]> {
+    return this.http.get<ServiceSubscription[]>(`${this.apiUrl}/subscriptions?communityId=${encodeURIComponent(communityId)}`);
   }
 
   subscribeToService(

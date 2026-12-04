@@ -95,6 +95,7 @@ test('submitted application and verified premium persist across MariaDB platform
  assert.deepEqual(platform.read(),before);await billing.fulfil(request.id);
  assert.equal(platform.read().funeralApplications[0].paidUntil,until);assert.equal(platform.read().funeralApplications[0].coverStatus,'pending_provider_confirmation');
  assert.equal(Object.keys(platform.read().funeralPremiumReceipts).length,1);assert.equal(platform.read().funeralApplications[0].beneficiary.contactNumber,'0990000102');
+ assert.equal(platform.read().funeralApplications[0].beneficiary.idNumber,churchApplication().beneficiary.idNumber);
 });
 test('desktop and mobile complete the application and reach hosted checkout using synthetic accounts only',async t=>{
  const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -136,10 +137,14 @@ test('desktop and mobile complete the application and reach hosted checkout usin
    const row=page.locator('#children>div').nth(i);await row.locator('[data-field=firstName]').fill('Synthetic');await row.locator('[data-field=lastName]').fill('Child '+i);
    if(i===0)await row.locator('[data-field=idNumber]').fill(syntheticId(child().dateOfBirth));else await row.locator('[data-field=dateOfBirth]').fill(child().dateOfBirth);
   }
-  for(const [key,value]of Object.entries(churchApplication().beneficiary))await page.locator('#beneficiary [data-field='+key+']').fill(value);
+  const beneficiary=churchApplication().beneficiary,beneficiaryId=page.getByLabel('Beneficiary ID number',{exact:true});
+  assert(await beneficiaryId.evaluate(input=>input.validity.valueMissing));
+  await beneficiaryId.fill('1234567890123');assert(!(await beneficiaryId.evaluate(input=>input.checkValidity())));
+  for(const [key,value]of Object.entries(beneficiary))await page.locator('#beneficiary [data-field='+key+']').fill(value);
   await page.screenshot({path:path.join(artifacts,'application-'+viewport.width+'.png'),fullPage:true});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.locator('#accepted').check();await page.locator('#submit').click();await page.locator('#review-application').waitFor({state:'visible'});
+  const review=await page.locator('#review-details').innerText();assert(!review.includes(beneficiary.idNumber));assert(review.includes('*********'+beneficiary.idNumber.slice(-4)));
   await page.locator('#edit').click();assert.equal(await page.locator('#children>div').count(),3);await page.locator('#submit').click();
   await page.locator('#confirm-submit').click();await page.waitForURL('**/payments/cycle?**');await page.locator('#funeral-plan').filter({hasText:'Family R35000'}).waitFor();
   assert.equal(f.state.funeralApplications.length,1);const saved=f.state.funeralApplications[0];assert.equal(saved.children.length,3);assert.equal(saved.children[0].dateOfBirth,child().dateOfBirth);assert.equal(saved.paymentStatus,'unpaid');

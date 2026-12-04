@@ -60,8 +60,10 @@ export function programmeContext(data,communityId) {
   return {trainingLoaded:!!data,programmeReady:!!community&&data.programmes?.some(p=>p.communityId===community.id&&p.state==='PUBLISHED')};
 }
 
+export function canonicalMemberCode(code) {
+  return ({'build-up-balance':'marketplace','job-search':'jobs',funeral:'funeral-cover',eduu:'education','catch-a-ride':'deliveries',transport:'deliveries','uif-trader-training':'trader-training',membership:'community-membership'})[code] || code;
+}
 export function enabledMemberService(service, configuration) {
   if(!configuration || !Array.isArray(configuration.serviceCodes))return false;
-  const canonical = code => ({'build-up-balance':'marketplace','job-search':'jobs',funeral:'funeral-cover',eduu:'education','catch-a-ride':'deliveries',transport:'deliveries','uif-trader-training':'trader-training',membership:'community-membership'})[code] || code;
-  return configuration.serviceCodes.some(code => canonical(code) === (service.canonicalCode || canonical(service.code)));
+  return configuration.serviceCodes.some(code => canonicalMemberCode(code) === (service.canonicalCode || canonicalMemberCode(service.code)));
 }

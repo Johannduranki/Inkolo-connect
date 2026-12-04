@@ -16,6 +16,12 @@
   }
   <strong>{{ name() || ('My dashboard' | translate) }}</strong>
 </div>
+<div class="member-actions">
+@if(showCommunityLink() && communityUrl()) {
+  <a class="my-community-button" [href]="communityUrl()" [attr.aria-label]="'My community' | translate" [title]="'My community' | translate">
+    <span class="home-symbol" aria-hidden="true">&#8962;</span><span class="home-label">{{ 'My community' | translate }}</span>
+  </a>
+}
 <button type="button" class="account-trigger" popovertarget="member-account-panel" aria-label="Account menu">
   <span class="initials" aria-hidden="true">
     @if (picture()) { <img [src]="picture()" alt=""> }
@@ -23,6 +29,7 @@
   </span>
   <span class="account-label">{{ 'Account' | translate }}</span><span class="chevron" aria-hidden="true"></span>
 </button>
+</div>
 <div id="member-account-panel" #panel popover="auto" aria-label="Account" class="account-panel">
   @if (user(); as u) {
     <app-role-switcher [userFullName]="u.firstName + ' ' + u.lastName" [showRegisteredCommunity]="false"></app-role-switcher>

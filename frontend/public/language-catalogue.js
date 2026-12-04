@@ -1,5 +1,6 @@
 // Interface copy only. Names, user-entered data and legal documents are not translated.
 export const zu={
+ 'Beneficiary ID number':'Inombolo kamazisi yomhlomuli','available services':'izinsizakalo ezitholakalayo','View application':'Buka isicelo',
  'Choose your community':'Khetha umphakathi wakho',
  'Choose a community later':'Khetha umphakathi kamuva',
  'Communities could not be loaded. You can join after signing in.':'Imiphakathi ayikwazanga ukulayishwa. Ungajoyina ngemva kokungena.',

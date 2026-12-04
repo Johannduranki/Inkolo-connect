@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import express from 'express';
 import {churchState,churchApplication,child,syntheticId} from './fixtures/church-funeral.js';
 import {submitFuneral} from '../src/funeral-applications.js';
+import {createFuneralApplicationRouter} from '../src/funeral-applications.js';
 import {churchCatalogueId,churchFuneralCatalogue,funeralCatalogue,publicFuneralPlan} from '../src/funeral-catalogue.js';
 import {saveFuneralConfig,assignFuneralCatalogue,createFuneralConfigRouter} from '../src/funeral-cover-config.js';
 
@@ -27,6 +28,27 @@ test('family accepts three children using ID or DOB and stores the separate stil
  assert.equal(a.children.length,3);assert.equal(a.children[1].dateOfBirth,one.dateOfBirth);assert.equal(a.benefits.stillbornCents,500000);
  assert.equal(a.amountCents,8600);assert.equal(a.paymentStatus,'unpaid');assert.equal(a.coverStatus,'pending_provider_confirmation');
  assert.equal(a.member.firstName,'Synthetic');assert.equal(a.beneficiary.contactNumber,'0990000102');
+});
+test('new Single and Family applications require the beneficiary ID; errors never write a partial application',()=>{
+ for(const type of ['single','family']){
+  const body=churchApplication(type),valid=body.beneficiary.idNumber;
+  for(const value of [undefined,'','invalid',Number(valid),valid.slice(0,-1),valid.slice(0,-1)+((Number(valid.at(-1))+1)%10),syntheticId('2001-02-31')]){
+   const s=churchState();body.beneficiary.idNumber=value;
+   assert.throws(()=>submitFuneral(s,'member',body),{status:400,message:/beneficiary/});assert.equal(s.funeralApplications?.length||0,0);
+  }
+  body.beneficiary.idNumber=valid;assert.equal(submitFuneral(churchState(),'member',body).beneficiary.idNumber,valid);
+ }
+});
+test('member responses conceal the full beneficiary ID and legacy applications remain readable',async t=>{
+ const state=churchState(),app=express(),body=churchApplication();app.use(express.json());
+ app.use(createFuneralApplicationRouter({requireAuth:(r,s,next)=>{r.auth={sub:'member'};next();},resolveUser:async()=>state.users[0],readState:()=>state,updateState:fn=>fn(state)}));
+ const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));t.after(()=>{server.closeAllConnections();server.close();});
+ const url='http://127.0.0.1:'+server.address().port+'/?communityId=community-test';
+ const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});assert.equal(response.status,201);
+ assert.deepEqual((await response.json()).beneficiary.idLastFour,body.beneficiary.idNumber.slice(-4));
+ const saved=state.funeralApplications[0];assert.equal(saved.beneficiary.idNumber,body.beneficiary.idNumber);
+ assert(!(await (await fetch(url)).text()).includes(body.beneficiary.idNumber));
+ delete saved.beneficiary.idNumber;const before=structuredClone(saved);assert.deepEqual((await (await fetch(url)).json()).application,before);assert.deepEqual(saved,before);
 });
 test('single cover reuses member profile; missing contacts/beneficiary and invalid dependants fail without partial storage',()=>{
  const a=submitFuneral(churchState(),'member',churchApplication('single'));assert.equal(a.amountCents,5400);assert.equal(a.member.dateOfBirth,'1990-01-01');

@@ -70,7 +70,7 @@
     ],
     "steps": [
       "The fixed top bar shows the verified parent tenant's logo and name on the left and the community logo and name in the centre. A missing tenant logo leaves the tenant name visible. Inkolo Connect opens https://inkolo.co.za/ in a separate tab without changing the dashboard. Use Account for identity, language, subscriptions, profile, payments, sign-out and any assigned community admin workspace.",
-      "Review available services. Missing/unconfigured services must be reviewed by Duranki rather than opened by guessing URLs.",
+      "Use My community next to Account to return directly to the selected community. On narrow screens it is the home button. Explore lists additional services only: joined My Community and active subscriptions stay in My active services. Open a pending funeral application from View application; it is not active insurance.",
       "Choose Community for the community dashboard. Use the separate Pay membership button only when a fee is due.",
       "Open the intended service and follow its procedure before confirming any price or transaction.",
       "Review monthly totals alongside actual paid-through periods and receipts. A monthly total alone does not prove payment, insurance or external fulfilment."
@@ -361,7 +361,7 @@
     ],
     "steps": [
       "Select Single or Family from the visible cover-type controls, then choose the cover amount and monthly premium. Verify the listed benefits. Only enabled types appear.",
-      "Check reused member details, contact/address and nominated beneficiary. Family applicants may add a spouse and up to three children; children accept ID or birth date, and ages 21-25 require studying confirmation.",
+      "Check reused member details, contact/address and nominated beneficiary. Enter the beneficiary's valid 13-digit South African ID for a new Single or Family Church Funeral Plan application. Review shows its last four digits; Edit returns to the field. Children may still use ID or birth date. Family applicants may add a spouse and up to three children; ages 21-25 require studying confirmation.",
       "Confirm details, select Review application, edit where needed, and submit. Stillborn benefit is separate from the three living-child entries.",
       "Church-plan applications open Cycle Pay for the exact saved premium. Legacy applications keep their existing wallet payment option. Submission itself does not charge.",
       "After a provider-signed confirmation check payment status. Keep cover pending provider acceptance. Cancel application retains history and does not automatically refund."
@@ -484,7 +484,7 @@
     ],
     "steps": [
       "Member: My payment methods supports hosted Add and Replace with explicit consent, masked card display, and Remove with renewal cancellation. No card data is entered in Duranki. Provider configuration and additive storage migration are required.",
-      "On My payments, verify the community name below the heading. In Make a payment, choose Service subscriptions or Top up wallet and review the service, amount and consent. My payment methods is alongside the form on desktop and below it on mobile. Payment history shows the register; unavailable controls do not confirm payment.",
+      "On My payments the dashboard's fixed bar shows the tenant, current community and Account menu. My community returns to that community. Verify the selected community, then choose Service subscriptions or Top up wallet and review the service, amount and consent. My payment methods is alongside the form on desktop and below it on mobile. Payment history shows the register; unavailable controls do not confirm payment.",
       "Selecting a different joined community updates the colour scheme and the My dashboard return link. Refresh keeps that selection. Always check the written community and service before confirming.",
       "For Trader Connect wallet subscription consent to the displayed one-month price, then Pay from wallet. Top-up availability is a separate provider setting.",
       "For provider checkout, read readiness before continuing and complete only the approved hosted provider flow.",

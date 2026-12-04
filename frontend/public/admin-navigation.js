@@ -21,7 +21,7 @@ export function attachPlatformReturnLink(header, roles, pathname, doc = document
     existing?.remove();
     return;
   }
-  if (!header || existing) return;
+  if (!header || existing || header.classList?.contains('compact-member-bar')) return;
   const link = doc.createElement('a');
   link.dataset.platformAdminReturn = 'true';
   link.href = '/dashboard/platform-admin';

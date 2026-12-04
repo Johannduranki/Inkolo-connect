@@ -4,3 +4,4 @@ export function reconcileMemberCatalogue(existing:any[],rows:any[],loaded?:boole
 export function enabledMemberService(service:any,configuration:any):boolean;
 export function scopedMemberCatalogue(services:any[],configuration:any,configuredOnly?:boolean):any[];
 export function programmeContext(data:any,communityId:any):any;
+export function canonicalMemberCode(code:string):string;

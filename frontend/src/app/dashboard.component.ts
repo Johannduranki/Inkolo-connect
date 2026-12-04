@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe, NgStyle } from '@angular/common';
 import {TranslatePipe} from './language.component';
-import { memberCapabilities, reconcileMemberCatalogue, scopedMemberCatalogue, programmeContext } from '../../public/member-service-catalogue.js';
+import { memberCapabilities, reconcileMemberCatalogue, scopedMemberCatalogue, programmeContext, canonicalMemberCode } from '../../public/member-service-catalogue.js';
 import { resolveCommunityConfiguration } from '../../public/tenant-service-policy.js';
 import { ChangeDetectorRef, Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -748,6 +748,7 @@ export class DashboardComponent implements OnInit {
   readonly hasStepupHistory = signal(false);
 
   ngOnInit(): void {
+    if(this.route.snapshot.queryParamMap.get('profile')==='1')this.profileOpen.set(true);
     void this.loadConfiguredServicePrices();
     this.loadVumaPublicity();
     this.requestedServiceCode = this.route.snapshot.queryParamMap.get('service') ?? '';
@@ -1567,9 +1568,10 @@ export class DashboardComponent implements OnInit {
   }
 
   subscriptionFor(serviceCode: string): ServiceSubscription | undefined {
-    return this.subscriptions().find(
-      (subscription) => subscription.serviceCode === serviceCode
-    );
+    const member=this.memberCommunity(),code=canonicalMemberCode(serviceCode);
+    const matches=this.subscriptions().filter(s=>canonicalMemberCode(s.serviceCode)===code &&
+      (!s.communityId || s.communityId===member?.churchId || s.communityId===member?.serviceConfiguration?.id));
+    return matches.find(s=>s.status==='active') || matches.find(s=>s.status==='pending');
   }
 
   subscriptionPrice(service: Service): string {
@@ -1654,6 +1656,7 @@ export class DashboardComponent implements OnInit {
   }
 
   isServiceActive(service: Service): boolean {
+    if(service.code==='community'&&this.memberCommunity()?.churchId)return true;
     if(service.code==='funeral'&&this.subscriptionFor('funeral')?.status==='pending')return false;
     if (service.application) {
       return this.stepUpApplicationStatus() === 'submitted';
@@ -1906,7 +1909,9 @@ export class DashboardComponent implements OnInit {
   availableServices(): Service[] {
     try {
       const configuration=this.memberCommunity()?.serviceConfiguration ?? null;
-      return scopedMemberCatalogue(this.services,configuration,true).filter(service=>!this.isServiceActive(service)&&!(service.code==='community-membership'&&this.user()?.communityMembershipAccess?.exempt===true));
+      return scopedMemberCatalogue(this.services,configuration,true).filter(service=>!this.isServiceActive(service)
+        && !(service.code==='funeral'&&this.subscriptionFor('funeral')?.status==='pending')
+        && !(service.code==='community-membership'&&this.user()?.communityMembershipAccess?.exempt===true));
     } catch {return [];}
   }
 

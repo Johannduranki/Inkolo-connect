@@ -102,6 +102,9 @@ async function load(){
     const input=field($('applicant'),key,label,type,required);input.value=data.applicant?.[key]||'';if(key==='idNumber'&&input.value)input.readOnly=true;
    }
    for(const [key,label,type] of [['firstName','First name','text'],['lastName','Surname','text'],['relationship','Relationship','text'],['contactNumber','Contact number','tel']])field($('beneficiary'),key,label,type);
+   const id=field($('beneficiary'),'idNumber','Beneficiary ID number','text');
+   id.autocomplete='off';
+   id.oninput=()=>id.setCustomValidity(id.value&&!identityBirthDate(id.value)?'Enter a valid 13-digit South African ID number.':'');
    $('payment-note').textContent='After submitting, continue to Cycle Pay for one monthly premium. No automatic debits are authorised. Cover remains pending until the provider confirms acceptance and policy terms.';
   }
   plans();
@@ -115,7 +118,7 @@ $('application').onsubmit=e=>{
  const review=$('review-details');review.replaceChildren();text(review,'h3',plan.name);text(review,'p',money(plan.amountCents)+' per month');
  for(const [label,details] of [['Member',draft.member],['Contact details',draft.applicant],['Spouse / partner',draft.spouse],...draft.children.map((c,i)=>['Child '+(i+1),c]),['Beneficiary',draft.beneficiary]]){
   if(!details)continue;text(review,'h3',label);const list=document.createElement('dl');list.className='benefit-list';
-  for(const [key,value]of Object.entries(details)){if(value==='')continue;text(list,'dt',key.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()));text(list,'dd',typeof value==='boolean'?value?'Yes':'No':value);}review.append(list);
+  for(const [key,value]of Object.entries(details)){if(value==='')continue;text(list,'dt',key==='idNumber'?'ID number':key.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()));text(list,'dd',label==='Beneficiary'&&key==='idNumber'?'*********'+value.slice(-4):typeof value==='boolean'?value?'Yes':'No':value);}review.append(list);
  }
  $('application').hidden=true;$('review-application').hidden=false;$('review-error').textContent='';$('confirm-submit').textContent=church()?'Submit and continue to Cycle Pay':'Submit funeral cover application';$('review-title').focus();
 };

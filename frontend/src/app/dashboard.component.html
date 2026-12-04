@@ -16,7 +16,7 @@
       tabindex="-1"
     ></iframe>
   }
-  <header appMemberBar class="compact-member-bar" [member]="memberCommunity()" [user]="user()"
+  <header appMemberBar class="compact-member-bar" [showCommunityLink]="true" [member]="memberCommunity()" [user]="user()"
     [picture]="profiles.profile().profilePhoto" [monthly]="monthlySubscriptionTotal()" [stepup]="hasStepupHistory()"
     (profile)="profileOpen.set(true)" (signOut)="logout()"></header>
 
@@ -193,6 +193,7 @@
   <div class="dashboard-content">
     @if (subscriptionFor('funeral')?.status === 'pending') {
       <p role="status">{{ "Funeral cover application pending. Its monthly selling price is included in the total; payment and provider confirmation are still required." | translate }}</p>
+      <a [href]="'/dashboard/funeral-application?communityId=' + (memberCommunity()?.churchId || '')">{{ "View application" | translate }}</a>
     }
     @if (walletLoadNotice()) { <p role="status">{{ walletLoadNotice() | translate }}</p> }
     <section class="services-section">
@@ -201,7 +202,7 @@
           <p class="eyebrow">{{ "EXPLORE" | translate }}</p>
           <h2>{{ memberCommunity()?.churchName || ('Community' | translate) }} {{ 'services' | translate }}</h2>
         </div>
-        <span>{{ availableServices().length }} {{ 'enabled services' | translate }}</span>
+        <span>{{ availableServices().length }} {{ 'available services' | translate }}</span>
       </div>
 
       <div class="service-grid">

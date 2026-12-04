@@ -11,7 +11,7 @@ export function churchState(){
 export function churchApplication(type='family'){
  return {communityId:'community-test',catalogueId:churchCatalogueId,revision:0,planId:'church-'+type+'-20000',member:{},spouse:null,children:[],accepted:true,
  applicant:{telephoneNumber:'0990000101',address:'1 Test Street',city:'Test City'},
- beneficiary:{firstName:'Synthetic',lastName:'Beneficiary',relationship:'Sibling',contactNumber:'0990000102'}};
+ beneficiary:{firstName:'Synthetic',lastName:'Beneficiary',relationship:'Sibling',contactNumber:'0990000102',idNumber:syntheticId('2001-02-03')}};
 }
 export function syntheticId(date){
  const prefix=date.replaceAll('-','').slice(2)+'500008';

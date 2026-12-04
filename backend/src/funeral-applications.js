@@ -75,7 +75,8 @@ export function submitFuneral(state,userId,body){
   row.applicant={idNumber,telephoneNumber:phone(input.telephoneNumber||saved.telephoneNumber,'member telephone number'),email:clean(input.email||saved.email||'','email',false),address:clean(input.address||saved.address,'street address'),city:clean(input.city||saved.city,'town or city'),postalCode:clean(input.postalCode||saved.postalCode||'','postal code',false,20)};
   if(row.applicant.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.applicant.email))fail(400,'Enter a valid email address or leave it blank.');
   const b=body.beneficiary;
-  row.beneficiary={firstName:clean(b?.firstName,'beneficiary first name',true,100),lastName:clean(b?.lastName,'beneficiary surname',true,100),relationship:clean(b?.relationship,'beneficiary relationship',true,100),contactNumber:phone(b?.contactNumber,'beneficiary contact number')};
+  if(!identityBirthDate(b?.idNumber))fail(400,'Enter a valid 13-digit South African ID number for the beneficiary.');
+  row.beneficiary={firstName:clean(b?.firstName,'beneficiary first name',true,100),lastName:clean(b?.lastName,'beneficiary surname',true,100),relationship:clean(b?.relationship,'beneficiary relationship',true,100),contactNumber:phone(b?.contactNumber,'beneficiary contact number'),idNumber:b.idNumber.trim()};
   Object.assign(row,{catalogueId:config.catalogueId,productCode:churchCatalogueId,paymentMethod:'cycle',benefits:publicFuneralPlan(config,plan).benefits,nominatedChurch:scope.community.name});
   row.plan.coverAmountCents=plan.coverAmountCents;
  }
@@ -86,13 +87,18 @@ export function registeredFuneralContact(state,userId){
  return Object.fromEntries(['idNumber','telephoneNumber','email','address','city','postalCode'].map(key=>[key,profile[key]||user[key]||registration[key]||'']));
 }
 export function createFuneralApplicationRouter({requireAuth,resolveUser,readState,updateState}){
+ const memberView=row=>{
+  if(!row?.beneficiary?.idNumber)return row;
+  const {idNumber,...beneficiary}=row.beneficiary;
+  return {...row,beneficiary:{...beneficiary,idLastFour:idNumber.slice(-4)}};
+ };
  const router=express.Router();router.use(requireAuth);router.use(async(req,res,next)=>{try{res.set('Cache-Control','no-store');if((await resolveUser(req.auth.sub))?.status!=='active')return res.sendStatus(403);next();}catch(e){next(e);}});
  router.get('/',(req,res,next)=>{try{
   const state=readState(),scope=funeralScope(state,req.auth.sub,req.query.communityId),config=funeralCatalogue(state,scope.community);
-  res.json({communityId:scope.communityId,communityName:scope.community.name,member:registeredFuneralMember(state,req.auth.sub),applicant:registeredFuneralContact(state,req.auth.sub),catalogueId:config?.catalogueId||'',productCode:config?.productCode||'',paymentMethod:config?.paymentMethod||'wallet',revision:config?.revision||0,name:config?.name||'Funeral Cover',logoUrl:config?.logoUrl||'',plans:(config?.plans||[]).filter(p=>p.enabled).map(p=>publicFuneralPlan(config,p)),application:(state.funeralApplications||[]).find(a=>a.userId===String(req.auth.sub)&&a.communityId===scope.communityId&&a.status==='submitted')||null});
+  res.json({communityId:scope.communityId,communityName:scope.community.name,member:registeredFuneralMember(state,req.auth.sub),applicant:registeredFuneralContact(state,req.auth.sub),catalogueId:config?.catalogueId||'',productCode:config?.productCode||'',paymentMethod:config?.paymentMethod||'wallet',revision:config?.revision||0,name:config?.name||'Funeral Cover',logoUrl:config?.logoUrl||'',plans:(config?.plans||[]).filter(p=>p.enabled).map(p=>publicFuneralPlan(config,p)),application:memberView((state.funeralApplications||[]).find(a=>a.userId===String(req.auth.sub)&&a.communityId===scope.communityId&&a.status==='submitted')||null)});
  }catch(e){next(e);}});
  router.post('/premium',async(req,res,next)=>{try{const id=String(req.auth.sub),b=req.body||{};res.json(await updateState(s=>{const scope=funeralScope(s,id,b.communityId),a=(s.funeralApplications||[]).find(a=>a.id===b.applicationId&&a.userId===id&&a.communityId===scope.communityId&&a.status==='submitted');if(!a)fail(404,'Application unavailable.');if(a.paymentMethod==='cycle')fail(409,'Use Cycle Pay for this funeral premium.');if(!['unpaid','wallet_paid'].includes(a.paymentStatus))fail(409,'Existing premium payment requires review.');const r=payMonth(s,id,'funeral:'+a.id,scope.communityId,a.amountCents,{...b,tenantId:scope.tenantId,description:a.plan.name+' funeral premium'});a.paymentStatus='wallet_paid';if(!a.paidUntil||a.paidUntil<r.paidUntil)a.paidUntil=r.paidUntil;return r;}));}catch(e){next(e);}});
- router.post('/',async(req,res,next)=>{try{res.status(201).json(await updateState(s=>submitFuneral(s,req.auth.sub,req.body)));}catch(e){next(e);}});
+ router.post('/',async(req,res,next)=>{try{res.status(201).json(memberView(await updateState(s=>submitFuneral(s,req.auth.sub,req.body))));}catch(e){next(e);}});
  router.post('/cancel',async(req,res,next)=>{try{await updateState(s=>{const a=(s.funeralApplications||[]).find(a=>a.id===req.body?.id&&a.userId===String(req.auth.sub)&&a.status==='submitted');if(!a)fail(404,'Application not found.');a.status='cancelled';a.cancelledAt=new Date().toISOString();});res.json({cancelled:true});}catch(e){next(e);}});
  router.use((e,req,res,next)=>e.status?res.status(e.status).json({message:e.message}):next(e));return router;
 }

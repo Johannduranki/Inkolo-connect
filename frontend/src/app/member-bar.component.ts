@@ -8,7 +8,7 @@ import {communityDisplayName} from '../../public/community-display-names.js';
 @Component({
   selector: 'header[appMemberBar]', standalone: true,
   imports: [LanguageComponent, TranslatePipe, RoleSwitcherComponent],
-  templateUrl: './member-bar.component.html', styleUrl: './member-bar.component.css'
+  templateUrl: './member-bar.component.html'
 })
 export class MemberBarComponent {
   readonly member = input<MemberCommunity | null>(null);
@@ -18,6 +18,11 @@ export class MemberBarComponent {
   readonly legacyLogo = input<string>();
   readonly stepup = input(false);
   readonly managing = input(false);
+  readonly showCommunityLink = input(false);
+  readonly communityUrl = computed(()=>{
+    const id=this.member()?.churchId;
+    return id ? '/community?communityId='+encodeURIComponent(id) : '';
+  });
   readonly profile = output<void>();
   readonly signOut = output<void>();
   readonly paymentsUrl = communityPaymentsUrl;
