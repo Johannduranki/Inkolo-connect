@@ -1,47 +1,16 @@
 <main
   class="community-page"
+  [class.community-themed]="!!memberCommunity()?.communityPalette"
   [style.--community-primary]="communityBranding().primaryColor"
   [style.--community-secondary]="communityBranding().secondaryColor"
   [style.--community-accent]="communityBranding().accentColor"
   [style.--community-background]="communityBranding().backgroundColor"
 >
-  <header class="topbar">
-    <button class="back-button" type="button" (click)="backToDashboard()">
-      <span aria-hidden="true">←</span>
-      Services
-    </button>
-    <div class="community-header-brand">
-      <a class="brand" href="/dashboard" aria-label="Duranki dashboard">
-        <img class="brand-logo" src="/duranki-up-logo.png" alt="Duranki">
-      </a>
-      @if (selectedKznccChurch()?.branding?.logoUrl; as communityLogo) {
-        <span class="community-brand-divider" aria-hidden="true"></span>
-        <img
-          class="community-brand-logo"
-          [src]="communityLogo"
-          [alt]="selectedKznccChurch()!.name + ' logo'"
-        >
-      }
-      <span class="top-powered-by">Powered by Duranki</span>
-    </div>
-    <div class="account">
-      @if (user()) {
-        <app-role-switcher
-          [userFullName]="user()!.firstName + ' ' + user()!.lastName"
-        ></app-role-switcher>
-      }
-      <span class="community-profile-photo" aria-hidden="true">
-        @if (profiles.profile().profilePhoto) {
-          <img [src]="profiles.profile().profilePhoto" alt="">
-        } @else if (user()) {
-          {{ user()!.firstName.charAt(0) }}{{ user()!.lastName.charAt(0) }}
-        }
-      </span>
-      <button class="profile-button" type="button" (click)="profileOpen.set(true)">My Profile</button>
-      <button type="button" (click)="logout()">Sign out</button>
-    </div>
-  </header>
+  <header appMemberBar class="compact-member-bar" [member]="memberCommunity()" [user]="user()"
+    [picture]="profiles.profile().profilePhoto" [legacyLogo]="selectedKznccChurch()?.branding?.logoUrl" [managing]="adminWorkspace()"
+    (profile)="profileOpen.set(true)" (signOut)="logout()"></header>
 
+  @if (!adminWorkspace()) {
   @if (membershipPayment(); as payment) {
     <section class="membership-payment" aria-label="Community membership payment">
       <div>
@@ -55,34 +24,35 @@
     <p class="membership-payment" role="status">{{ membershipNotice() }}</p>
   }
 
-  <section class="community-workspace-banner" aria-labelledby="community-active-heading">
+  <section class="community-workspace-banner" aria-labelledby="my-services-heading">
+    <h2 id="my-services-heading">My services</h2>
     <div class="community-workspace-top">
       <div class="community-workspace-switcher" aria-label="Workspace navigation">
-        <a class="more-services-button" [href]="'/dashboard/member?from=community&amp;communityId=' + (memberCommunity()?.churchId || '')">
-          More Services
-          <span aria-hidden="true">→</span>
-        </a>
         @if (isTradingCommunity()) {
-          <a class="more-services-button" [href]="'/dashboard/wholesaler-orders?communityId=' + memberCommunity()?.churchId">Wholesale catalogue</a>
+          <a class="service-logo-link" aria-label="Wholesale catalogue" data-label="Wholesale catalogue" [href]="'/dashboard/wholesaler-orders?communityId=' + memberCommunity()?.churchId"><img src="/service-wholesale.svg" alt=""></a>
+        }
+        @if (memberCommunity()?.serviceConfiguration?.funeralAvailable) {
+          <a class="service-logo-link" aria-label="Funeral Cover" data-label="Funeral Cover" [href]="'/dashboard/funeral-application?communityId=' + memberCommunity()!.serviceConfiguration!.id"><img src="/service-funeral-general.png" alt=""></a>
         }
         @for (service of communityShortcutServices(); track service.serviceCode) {
           <a
-            class="active-service-shortcut"
-            [href]="'/dashboard/member?from=community&service=' + service.serviceCode"
+            class="active-service-shortcut service-logo-link" [attr.aria-label]="service.name" [attr.data-label]="service.name"
+            [href]="'/dashboard/member?from=community&service=' + service.serviceCode + '&communityId=' + memberCommunity()?.churchId"
             (click)="$event.preventDefault(); openServiceFromCommunity(service)"
           >
-            {{ service.name }}
+            <img [src]="service.image" alt="">
           </a>
         }
+        <a class="more-services-button" [href]="'/dashboard/member?from=community&amp;communityId=' + (memberCommunity()?.churchId || '')">
+          More Services <span aria-hidden="true">→</span>
+        </a>
       </div>
 
-      @if (hasWallet()) {
-        <button
+      @if (memberCommunity()?.serviceConfiguration?.walletFreeAccess) {
+        <a
           class="community-wallet-card community-wallet-card-visible"
-          [class.flipped]="walletOpen()"
-          type="button"
-          aria-label="Show community wallet balance"
-          (click)="walletOpen.set(!walletOpen())"
+          [href]="'/dashboard/member?from=community&service=wallet&communityId=' + memberCommunity()!.serviceConfiguration!.id"
+          [attr.aria-label]="hasWallet() ? 'Open My Wallet' : 'Activate My Wallet'"
         >
           <span class="community-wallet-inner">
             <span class="community-wallet-face community-wallet-front">
@@ -90,20 +60,15 @@
                 @if (walletBrandLogo()) {
                   <img [src]="walletBrandLogo()" [alt]="walletBrandName()">
                 } @else {
-                  <img src="/duranki-up-logo.png" alt="Duranki">
+                  <img src="/service-my-wallet.png" alt="">
                 }
                 <b>DURANKI WALLET</b>
               </span>
-              <strong>•••• 2086</strong>
+              <strong>{{ hasWallet() ? 'Open My Wallet' : 'Activate My Wallet' }}</strong>
               <small>{{ user()?.firstName }} {{ user()?.lastName }}</small>
             </span>
-            <span class="community-wallet-face community-wallet-back">
-              <small>AVAILABLE BALANCE</small>
-              <strong>Open My Wallet</strong>
-              <span>View your verified balance and transactions in My Wallet.</span>
-            </span>
           </span>
-        </button>
+        </a>
       }
     </div>
 
@@ -153,23 +118,14 @@
     </div>
   }
 
+  @if (membershipLoaded() && !memberCommunity()) {
   <section class="church-selector">
     <div>
       <p>COMMUNITY DIRECTORY</p>
       <h2>{{ communityHeading() === 'My Community' ? 'Choose your primary church' : communityHeading() }}</h2>
-      @if (memberCommunity()) {
-        <span>This is your confirmed community. A member cannot change it from this dashboard.</span>
-      } @else {
-        <span>Choose carefully. After confirmation, only Duranki Admin can change your church or branch.</span>
-      }
+      <span>Choose carefully. After confirmation, only Duranki Admin can change your church or branch.</span>
     </div>
-    @if (memberCommunity()) {
-      <div class="confirmed-community">
-        <span>Community confirmed</span>
-        <a [href]="communityChangeEmailLink()">Email Duranki Admin to request a change</a>
-      </div>
-    } @else {
-      <div class="church-selector-controls">
+    <div class="church-selector-controls">
       <select
         [formControl]="churchSelection"
         aria-label="Choose KZNCC church"
@@ -189,12 +145,12 @@
         </select>
       }
         <button type="button" (click)="confirmPrimaryChurch()">Confirm my community</button>
-      </div>
-    }
+    </div>
     @if (churchLinkedMessage()) {
       <strong>{{ churchLinkedMessage() }}</strong>
     }
   </section>
+  }
 
   <section class="church-hero">
     <div class="hero-overlay"></div>
@@ -270,6 +226,27 @@
     </aside>
   </section>
 
+  } @else {
+    <section class="event-editor">
+      <header><h1>Community admin dashboard</h1><strong>{{ communityHeading() }}</strong></header>
+      <h2>Post an event</h2>
+      <form #eventForm (submit)="$event.preventDefault(); publishEvent(eventForm)">
+        <label>Event name<input name="title" required maxlength="100"></label>
+        <label>Event date<input name="date" type="date" required></label>
+        <label>Venue<input name="venue" required maxlength="160"></label>
+        <label>Details (optional)<textarea name="details" rows="3" maxlength="1000"></textarea></label>
+        <button type="submit" [disabled]="savingEvent()">Publish event</button>
+      </form>
+    </section>
+  }
+  @if (eventNotice()) { <p class="event-notice" role="status">{{ eventNotice() }}</p> }
+  @if (publishedEvents().length || adminWorkspace()) {
+    <section class="published-events"><h2>Published events</h2>
+      @for (item of publishedEvents(); track item.id) {
+        <article><time [attr.datetime]="item.date">{{ item.date }}</time><h3>{{ item.title }}</h3><strong>{{ item.venue }}</strong><p>{{ item.details }}</p></article>
+      } @empty { <p>No events posted yet.</p> }
+    </section>
+  }
   <section class="direct-communication" aria-labelledby="direct-communication-title">
     <div class="direct-communication-heading">
       <div>
@@ -368,10 +345,12 @@
     </div>
   </section>
 
+  @if (!adminWorkspace()) {
   @if (memberCommunity()?.churchId === 'community-ecosa') {
     <app-ecosa-events></app-ecosa-events>
   } @else {
-    <section class="community-configuration-status"><h2>Community information</h2><p>Events and contact information are not configured yet.</p></section>
+    <section class="community-configuration-status"><h2>Community information</h2><p>Contact information is not configured yet.</p></section>
+  }
   }
   @if (profileOpen()) {
     <app-profile-modal

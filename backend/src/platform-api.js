@@ -17,9 +17,13 @@ import { getPool } from './database.js';
 import { editAdminProfile, profileVersion } from './admin-profile.js';
 import { userContributions } from './user-contributions.js';
 import { selectMemberCommunity, memberCommunityRows } from './community-selection.js';
+import { joinableCommunities } from './community-registration.js';
 import { resolveCommunityConfiguration } from '../../frontend/public/tenant-service-policy.js';
 import { serviceCatalogue, serviceEnabled } from './service-pricing.js';
 import { memberServiceScope } from './service-scope.js';
+import { communityPalette, entityLogoUrl } from './community-palette.js';
+import { funeralCatalogue } from './funeral-catalogue.js';
+import { canPublishEvents, communityEvents, publishEvent } from './community-events.js';
 import {communityPeerIds,requireCommunityPeer,participantMessage} from './community-messaging-security.js';
 import {conversationListing,writableConversation} from './conversation-security.js';
 import {activeRideUser,rideLocation,rideOfferInput,visibleRideOffers,requestableLift,rideRequestView,visibleRideRequests} from './ride-security.js';
@@ -31,6 +35,19 @@ const cleanPhone = (value) => {
 };
 
 const currentUserId = (req) => String(req.auth.sub);
+const memberCommunityBranding = (state, membership) => {
+  const ids = [membership.platformCommunityId, membership.churchId, membership.communityId].filter(Boolean);
+  const community = joinableCommunities(state).find(row =>
+    (!membership.tenantId || membership.tenantId === row.tenantId) &&
+    (ids.includes(row.id) || row.aliases?.some(id => ids.includes(id))));
+  return {
+    tenantName: community?.tenantName || '',
+    canManageCommunity: canPublishEvents(state,membership.memberId,community),
+    tenantLogoUrl: entityLogoUrl(state, 'tenant', community?.tenantId),
+    communityPalette: communityPalette(state,community),
+    communityLogoUrl: entityLogoUrl(state, 'community', community?.id, community)
+  };
+};
 const requireCurrentAdmin = (state, actorId) => {
   const actor = state.users.find(user => String(user.id) === String(actorId));
   if (!platformAdmin(actor)) throw Object.assign(Error('Platform administrator access is required.'), { status: 403 });
@@ -123,6 +140,11 @@ function publicUser(user) {
 export function createPlatformRouter({ requireAuth, databaseAvailable = false, additionalSubscriptions = () => [], readPlatformState = defaultReadState, updatePlatformState = defaultUpdateState }) {
   const router = express.Router();
   router.use(requireAuth);
+  router.get('/community/events',(req,res)=>res.set('Cache-Control','no-store').json(communityEvents(readPlatformState(),currentUserId(req),req.query.communityId)));
+  router.post('/community/events',async(req,res,next)=>{
+    try {res.status(201).json(await updatePlatformState(state=>publishEvent(state,currentUserId(req),req.body)));}
+    catch(error){next(error);}
+  });
   router.use('/accounting', createAccountingRouter({ databaseAvailable,readState:readPlatformState,updateState:updatePlatformState }));
   const requireAdminUser = (req, res, next) => {
     const user = readPlatformState().users.find(
@@ -1008,24 +1030,30 @@ export function createPlatformRouter({ requireAuth, databaseAvailable = false, a
     if (communityId !== undefined && (typeof communityId !== 'string' || !communityId.trim())) {
       return res.status(400).json({ message: 'Invalid community selection.' });
     }
+    const state = readPlatformState();
     const membership = selectMemberCommunity(
-      memberCommunityRows(readPlatformState().memberCommunities,currentUserId(req)), currentUserId(req), communityId
+      memberCommunityRows(state.memberCommunities,currentUserId(req)), currentUserId(req), communityId
     );
     if (communityId && !membership) {
       return res.status(403).json({ message: 'You are not registered in the selected community.' });
     }
-    const policy = readPlatformState().cycleServiceAvailability;
+    const policy = state.cycleServiceAvailability;
     let configuration = membership ? resolveCommunityConfiguration(membership, policy?.communities, policy?.tenants) : null;
     if (membership) {
-      const state = readPlatformState();
       try {
         const scope = memberServiceScope(state, currentUserId(req), communityId);
-        if (scope.community) configuration = {id:scope.communityId,tenantId:scope.tenantId,serviceCodes:Object.keys(serviceCatalogue).filter(code=>serviceEnabled(state,scope.community,code))};
+        if (scope.community) {
+          const serviceCodes = Object.keys(serviceCatalogue).filter(code=>serviceEnabled(state,scope.community,code));
+          configuration = {id:scope.communityId,tenantId:scope.tenantId,serviceCodes,
+            funeralAvailable:serviceCodes.includes('funeral-cover') && funeralCatalogue(state,scope.community)?.plans?.some(p=>p.enabled) === true,
+            walletFreeAccess:serviceCodes.includes('wallet') && state.servicePricing?.wallet?.mode === 'free'};
+        }
       } catch (error) { if (!error.status) throw error; configuration = null; }
     }
-    res.json(membership ? { ...membership, serviceConfiguration: configuration ? {
+    res.json(membership ? { ...membership, ...memberCommunityBranding(state, membership), serviceConfiguration: configuration ? {
       id: configuration.id, tenantId: configuration.tenantId,
-      serviceCodes: configuration.serviceCodes
+      serviceCodes: configuration.serviceCodes, walletFreeAccess: configuration.walletFreeAccess === true,
+      ...(configuration.funeralAvailable ? {funeralAvailable:true} : {})
     } : null } : null);
   });
 
@@ -1040,7 +1068,7 @@ export function createPlatformRouter({ requireAuth, databaseAvailable = false, a
         existingMembership.churchId === String(churchId) &&
         String(existingMembership.branchId ?? '') === String(branchId ?? '');
       if (sameSelection) {
-        return res.json(existingMembership);
+        return res.json({ ...existingMembership, ...memberCommunityBranding(state, existingMembership) });
       }
       return res.status(409).json({
         message:
@@ -1073,7 +1101,7 @@ export function createPlatformRouter({ requireAuth, databaseAvailable = false, a
       draft.memberCommunities.push(saved);
       return saved;
     });
-    return res.json(membership);
+    return res.json({ ...membership, ...memberCommunityBranding(readPlatformState(), membership) });
   });
 
   router.get('/community/members', (req, res) => {
@@ -1103,6 +1131,9 @@ export function createPlatformRouter({ requireAuth, databaseAvailable = false, a
         .filter(({ ownerUserId }) => ownerUserId === currentUserId(req))
         .map(({ contactUserId }) => contactUserId)
     );
+    for (const msg of state.directMessages || []) {
+      if (String(msg.recipientUserId) === currentUserId(req) && peers.has(String(msg.senderUserId))) ids.add(String(msg.senderUserId));
+    }
     res.json(state.users.filter(({ id }) => ids.has(String(id))&&peers.has(String(id))).map(publicUser));
   });
 

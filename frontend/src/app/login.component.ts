@@ -205,7 +205,6 @@ export class LoginComponent {
         .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next:result => this.registrationCommunities.set(result.communities
             .map(communityDisplayRow)
-            .map(community => ({...community, name: community.id === 'community-ecosa' && community.name.trim().toLowerCase() === 'ecosa' ? 'Ecosa Connect' : community.name}))
             .sort((a,b) => a.name.localeCompare(b.name, 'en', {sensitivity:'base'}) || a.id.localeCompare(b.id))),
           error:() => { this.communityChoicesError.set(true); this.registrationCommunities.set([]); this.selectedCommunity.setValue(''); }
         });

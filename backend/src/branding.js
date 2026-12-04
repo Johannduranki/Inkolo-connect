@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { communityPalette, entityLogoUrl } from './community-palette.js';
 import { createHash } from 'node:crypto';
 import { platformAdmin, permissionsFor, tenantDirectory, communityPermissions } from './tenant-access.js';
 import { legacyTraderTenantId } from './trader-community-hierarchy.js';
@@ -59,7 +60,7 @@ export function createBrandingRouter({requireAuth,resolveUser,readState,updateSt
   const canEdit=(state,user,row)=>platformAdmin(user)||(row.kind==='community'?communityPermissions(state,user,row):permissionsFor(state,user,row.tenantId)).includes('branding.manage');
   router.get('/',async(req,res,next)=>{try{
     const user=await resolveUser(req.auth.sub);if(user?.status!=='active')return res.sendStatus(403);
-    const state=readState();res.set('Cache-Control','no-store').json(brandingDirectory(state).map(row=>({...row,canEdit:canEdit(state,user,row),logoUrl:state.entityBranding?.[row.kind+':'+row.id]?.logoUrl||'',revision:state.entityBranding?.[row.kind+':'+row.id]?.revision||0})));
+const state=readState();res.set('Cache-Control','no-store').json(brandingDirectory(state).map(row=>({...row,...(row.kind==='community'?{communityPalette:communityPalette(state,row)}:{}),canEdit:canEdit(state,user,row),logoUrl:entityLogoUrl(state,row.kind,row.id,row),revision:state.entityBranding?.[row.kind+':'+row.id]?.revision||0})));
   }catch(error){next(error);}});
   const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:2*1024*1024,files:1,fields:1,parts:3}}).single('logo');
   router.put('/:kind/:id',async(req,res,next)=>{try{

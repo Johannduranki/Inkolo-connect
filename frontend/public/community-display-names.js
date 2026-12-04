@@ -3,6 +3,7 @@ const zionIds = ['tenant-zuc', 'community-zuc'];
 const legacyName = /^(?:ZUC|Zion Unity Connect)(?: Community)?$/i;
 
 export function communityDisplayName(id, name) {
+  if (id === 'community-ecosa' && typeof name === 'string' && /^ecosa(?: connect)?$/i.test(name.trim())) return 'ECOSA Connect';
   if (id === 'community-faithbridge-connect' && typeof name === 'string' && /^FaithBridge Connect(?: Community)?$/i.test(name.trim())) return 'MK Chaplains Connect';
   return zionIds.includes(id) && typeof name === 'string' && legacyName.test(name.trim()) ? zionUnityName : name;
 }

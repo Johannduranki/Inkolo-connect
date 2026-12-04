@@ -1,7 +1,13 @@
+import { applyCommunityPalette } from './community-theme.js';
 (() => {
   if(new URLSearchParams(location.search).get('purpose')==='funeral-premium')return;
   if(location.pathname.replace(/\/$/,'')!=='/payments/cycle')return;
   const $=id=>document.getElementById(id),query=new URLSearchParams(location.search);
+  document.body.classList.add('member-payments');
+  $('title').textContent='My payments';
+  $('register-title').textContent='Payment history';
+  const currentLink=document.querySelector('header nav a[href="/payments/cycle"]');
+  if(currentLink){currentLink.setAttribute('aria-current','page');currentLink.href=location.pathname+location.search;}
   let data,purpose=query.get('purpose')==='wallet-top-up'?'wallet-top-up':'subscription',key=crypto.randomUUID(),busy=false;
   const money=n=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format((n||0)/100);
   async function api(path,body){const token=sessionStorage.getItem('duranki_access_token')||localStorage.getItem('duranki_access_token')||'';
@@ -9,8 +15,16 @@
   function options(select,rows){select.replaceChildren();for(const [value,label]of rows){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option);}}
   function community(){return data?.communities.find(c=>c.id===$('billing-community').value);}
   function service(){return community()?.services.find(s=>s.code===$('billing-service').value);}
+  function showCommunity(c){
+    applyCommunityPalette(document.body,c?.communityPalette);
+    const dashboardLink=document.querySelector('header nav a[data-member-dashboard],header nav a[href="/dashboard/member"]');
+    if(dashboardLink){dashboardLink.dataset.memberDashboard='true';dashboardLink.href=c?'/dashboard/member?communityId='+encodeURIComponent(c.id):'/dashboard/member';}
+    const communityLabel=$('payment-community-name');
+    communityLabel.textContent=c?.name||'';communityLabel.hidden=!c?.name;
+  }
   function sync(){
     const wallet=purpose==='wallet-top-up',s=service(),c=community();
+    showCommunity(c);
     $('service-field').hidden=wallet;$('billing-service').disabled=wallet;$('amount-field').hidden=!wallet;$('billing-amount').required=wallet;
     $('subscription-tab').setAttribute('aria-pressed',String(!wallet));$('wallet-tab').setAttribute('aria-pressed',String(wallet));
     $('billing-price').textContent=wallet?'Wallet top-up: one payment, no automatic top-ups.':s?.mode==='paid'?money(s.amountCents)+' per month':s?.mode==='free'?'This service is free. Activate it from your member dashboard.':'Monthly price not configured.';
@@ -29,9 +43,13 @@
     for(const s of data.subscriptions){const row=document.createElement('article');row.className='billing-subscription';const title=document.createElement('h3');title.textContent=(data.communities.find(c=>c.id===s.community_id)?.services.find(x=>x.code===s.service_code)?.name||s.service_code);const p=document.createElement('p');p.textContent=[money(s.amount_cents)+'/month',s.mode,s.state,s.paid_until?'Paid until '+new Date(s.paid_until).toLocaleDateString('en-ZA'):'Awaiting payment'].join(' | ');row.append(title,p);if(!s.cancelled_at){const button=document.createElement('button');button.type='button';button.textContent='Cancel renewal';button.onclick=async()=>{if(!confirm('Cancel future renewals? Paid access remains until expiry.'))return;button.disabled=true;try{const result=await api('subscriptions/'+encodeURIComponent(s.id)+'/cancel',{});await load();$('billing-notice').textContent=result.message;}catch(e){$('billing-notice').textContent=e.message;button.disabled=false;}};row.append(button);}$('billing-subscriptions').append(row);}
     $('billing-form').hidden=false;
     for(const [index,s] of data.subscriptions.entries()){const status=document.createElement('p');status.textContent='Renewal: '+s.renewalStatus;$('billing-subscriptions').children[index]?.append(status);}
-  }catch(e){$('billing').hidden=false;$('billing-form').hidden=true;$('billing-notice').textContent=e.message;}}
+  }catch(e){showCommunity(null);$('billing').hidden=false;$('billing-form').hidden=true;$('billing-notice').textContent=e.message;}}
   for(const [id,value]of [['subscription-tab','subscription'],['wallet-tab','wallet-top-up']])$(id).onclick=()=>{purpose=value;key=crypto.randomUUID();$('billing-consent').checked=false;sync();};
-  $('billing-community').onchange=()=>{key=crypto.randomUUID();$('billing-consent').checked=false;services();};
+  $('billing-community').onchange=()=>{
+    const id=community()?.id;
+    if(id){query.set('communityId',id);const url=new URL(location.href);url.searchParams.set('communityId',id);history.replaceState(history.state,'',url);if(currentLink)currentLink.href=url.pathname+url.search;}
+    key=crypto.randomUUID();$('billing-consent').checked=false;services();
+  };
   $('billing-service').onchange=()=>{key=crypto.randomUUID();$('billing-consent').checked=false;sync();};$('billing-amount').onchange=()=>{key=crypto.randomUUID();};
   $('billing-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;sync();try{const s=service(),amount=$('billing-amount').value;if(purpose==='wallet-top-up'&&!/^\d+(\.\d{1,2})?$/.test(amount))throw Error('Enter an amount with up to two decimal places.');
     if(purpose==='subscription'&&community()?.walletCheckout){const r=await api('billing',{purpose,method:'wallet',communityId:community().id,serviceCode:s.code,amountCents:s.amountCents,priceRevision:s.revision,previousPeriod:s.paidUntil||'',termsVersion:'wallet-month-v1',accepted:$('billing-consent').checked,idempotencyKey:key});busy=false;key=crypto.randomUUID();$('billing-consent').checked=false;await load();$('billing-notice').textContent='Wallet payment recorded: '+r.reference;return;}

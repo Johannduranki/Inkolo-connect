@@ -21,9 +21,15 @@ export const memberCapabilities = {
   'keycha-properties':{}, kzncc:{}, heritage:{route:'/dashboard/heritage'}
 };
 
+// Free access to the member ledger does not authorize provider payments or a paid subscription.
+export function catalogueCapability(code, mode) {
+  if (code === 'wallet' && mode === 'free') return {detail:'View your balance and transactions. Live top-ups and withdrawals require separate provider setup.'};
+  return memberCapabilities[code] || {issue:'Not yet implemented'};
+}
+
 export function reconcileMemberCatalogue(existing, rows, loaded = true, context = {}) {
   return rows.map(row => {
-    const cap = memberCapabilities[row.code] || {issue:'Not yet implemented'};
+    const cap = catalogueCapability(row.code, row.mode);
     const code = cap.native || row.code;
     const old = existing.find(s => s.code === code) || {};
     const training = ['trader-training','grant-distribution'].includes(row.code);

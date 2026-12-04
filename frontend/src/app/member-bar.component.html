@@ -1,0 +1,43 @@
+<div class="platform-mark">
+  <a [href]="inkoloWebsite() ? 'https://inkolo.co.za/' : '/dashboard'" [attr.target]="inkoloWebsite() ? '_blank' : null"
+     [attr.rel]="inkoloWebsite() ? 'noopener noreferrer' : null"
+     [attr.aria-label]="inkoloWebsite() ? 'Inkolo Connect website (opens in a new tab)' : (member()?.tenantName || 'Member') + ' dashboard'">
+    @if (member()?.tenantLogoUrl; as url) {
+      @if (url !== failedTenantLogo()) {
+        <img [src]="url" alt="" (error)="failedTenantLogo.set(url)">
+      }
+    }
+    <span>{{ member()?.tenantName || ('My dashboard' | translate) }}</span>
+  </a>
+</div>
+<div class="community-mark">
+  @if (logo() && logo() !== failedLogo()) {
+    <img class="community-brand-logo" [src]="logo()" alt="" (error)="failedLogo.set(logo())">
+  }
+  <strong>{{ name() || ('My dashboard' | translate) }}</strong>
+</div>
+<button type="button" class="account-trigger" popovertarget="member-account-panel" aria-label="Account menu">
+  <span class="initials" aria-hidden="true">
+    @if (picture()) { <img [src]="picture()" alt=""> }
+    @else { {{ user()?.firstName?.charAt(0) }}{{ user()?.lastName?.charAt(0) }} }
+  </span>
+  <span class="account-label">{{ 'Account' | translate }}</span><span class="chevron" aria-hidden="true"></span>
+</button>
+<div id="member-account-panel" #panel popover="auto" aria-label="Account" class="account-panel">
+  @if (user(); as u) {
+    <app-role-switcher [userFullName]="u.firstName + ' ' + u.lastName" [showRegisteredCommunity]="false"></app-role-switcher>
+  }
+  <app-language-selector [compact]="true"></app-language-selector>
+  @if (monthly(); as amount) {
+    <div class="subscription-total"><span>{{ 'Monthly subscriptions' | translate }}</span><strong>{{ amount }}</strong></div>
+  }
+  <nav aria-label="Member account">
+    @if (member()?.canManageCommunity) {
+      <a [href]="'/community?communityId=' + member()!.churchId + (managing() ? '' : '&workspace=admin')">{{ managing() ? 'Member dashboard' : 'Community admin dashboard' }}</a>
+    }
+    <button type="button" (click)="panel.hidePopover(); profile.emit()">{{ 'My Profile' | translate }}</button>
+    <a class="community-header-payments" data-cycle-pay="true" [href]="paymentsUrl(member())">{{ 'My payments' | translate }}</a>
+    @if (stepup()) { <a href="/dashboard/stepup-boost">StepUp Boost history</a> }
+    <button type="button" (click)="panel.hidePopover(); signOut.emit()">{{ 'Sign out' | translate }}</button>
+  </nav>
+</div>

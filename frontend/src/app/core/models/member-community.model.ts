@@ -29,10 +29,19 @@ export interface ChurchBranch {
 }
 
 export interface MemberCommunity {
-  serviceConfiguration?: { id: string; tenantId: string; serviceCodes: string[] } | null;
+  serviceConfiguration?: { id: string; tenantId: string; serviceCodes: string[]; walletFreeAccess?: boolean; funeralAvailable?: boolean } | null;
+  tenantName?: string;
+  tenantLogoUrl?: string;
+  canManageCommunity?: boolean;
+  communityLogoUrl?: string;
+  communityPalette?: CommunityBranding | null;
   memberId: string;
   churchId: string;
   churchName: string;
   branchId?: string;
   branchName?: string;
+}
+
+export function communityPaymentsUrl(member: MemberCommunity | null): string {
+  return member?.churchId ? '/payments/cycle?communityId=' + encodeURIComponent(member.churchId) : '/payments/cycle';
 }

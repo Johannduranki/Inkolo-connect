@@ -56,6 +56,25 @@ test('training requires terms and rejects unknown plans before saving',async()=>
   assert.equal((await f.request({serviceCode:'trader-training',planCode:'paid',acceptance:{accepted:true}})).code,400);
   assert.equal(f.saved.length,0);assert.equal(f.acceptances.length,0);
 });
+test('assigned free wallet requires member consent; no billing or access outside the community',async()=>{
+  const state={tenantAccessDirectory:[{id:'t',name:'Tenant'}],importedCommunities:[{id:'c',tenantId:'t',name:'Community'}],
+    memberCommunities:[{memberId:'7',communityId:'c',tenantId:'t'}],servicePricing:{wallet:{mode:'free',amountCents:0}},
+    durankiServiceAssignments:{t:{serviceCodes:['wallet']}}};
+  const f=fixture(state),send=accepted=>f.request({serviceCode:'wallet',planCode:'configured-free',acceptance:{accepted}});
+  assert.equal((await send(false)).code,400);
+  const success=await send(true);
+  assert.equal(success.code,201);
+  assert.deepEqual([success.body.status,success.body.communityId,success.body.amountCents],['active','c',0]);
+  state.servicePricing.wallet.mode='paid';
+  assert.equal((await send(true)).code,503);
+  state.servicePricing.wallet.mode='free';
+  state.durankiServiceAssignments.t.serviceCodes=[];
+  assert.equal((await send(true)).code,403);
+  state.memberCommunities=[];
+  assert.equal((await send(true)).code,403);
+  assert.equal(f.saved.length,1);
+  assert.equal(f.acceptances.length,1);
+});
 test('free Grant Distribution subscription is accepted without approving or paying a grant',async()=>{
   const f=fixture(),res=await f.request({serviceCode:'grant-distribution',planCode:'free',acceptance:{accepted:true}});
   assert.equal(res.code,201);

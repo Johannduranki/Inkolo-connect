@@ -69,7 +69,7 @@
       "subscriptions"
     ],
     "steps": [
-      "Check displayed name, current role and selected community. Use My Profile for your own contact details and Language / Ulimi for the saved language.",
+      "The fixed top bar shows the verified parent tenant's logo and name on the left and the community logo and name in the centre. A missing tenant logo leaves the tenant name visible. Inkolo Connect opens https://inkolo.co.za/ in a separate tab without changing the dashboard. Use Account for identity, language, subscriptions, profile, payments, sign-out and any assigned community admin workspace.",
       "Review available services. Missing/unconfigured services must be reviewed by Duranki rather than opened by guessing URLs.",
       "Choose Community for the community dashboard. Use the separate Pay membership button only when a fee is due.",
       "Open the intended service and follow its procedure before confirming any price or transaction.",
@@ -86,8 +86,13 @@
       "experience"
     ],
     "steps": [
-      "Open your joined community from the member dashboard or your default landing page. Verify the communityId context and community name.",
+      "Open your joined community. Check the tenant identity on the left and your community in the centre. Inkolo Connect opens its website in a new tab. Only members without a confirmed membership see the initial directory selector. Service shortcuts use logos: hover or focus to see the name. More Services opens the catalogue. Select Funeral Cover if assigned and configured; ECOSA Connect and MK Chaplains Connect use the same Church Funeral Plan catalogue.",
+      "An assigned coordinator can select Account, Community admin dashboard to publish an event or message a member. Select Account, Member dashboard to return. Only members of the selected community may read its event feed. Do not publish private details in an event.",
+      "The fixed header shows the tenant and community logos directly on the community colour. Under My services, select a service logo or use More Services at the end of the shortcuts. The compact banner identifies the community above the daily reading; no technical location strip is shown on this page.",
       "Read community information and available services. Follow only services assigned and ready for that community.",
+      "Confirm the community by name. The landing dashboard, member services and My payments carry its colour scheme, including when an old community link is used. A colour change is visual only and is not proof of a membership, subscription or payment.",
+      "For a free, assigned Wallet, select Activate My Wallet and accept the terms, or Open My Wallet to see the available balance and ledger after activation. If the tile is missing, ask Duranki to verify the tenant assignment, community status and free access setting; do not create another wallet or enable live payments to fix visibility.",
+      "For Ecosa Connect, look for the Ethiopian Church of South Africa crest and the purple, gold and cream theme. If the crest differs from the church website, check for an authorised community logo override before replacing it.",
       "Ecosa: review Community events, open either poster in a new tab, or download the 2026 district programme PDF. Expand Past district events to read the 12 dated entries. Cultural Swap has no confirmed date or venue; contact the organisers before travelling. These are locally maintained informational notices, not booking or attendance records.",
       "Use My payments for the membership/payment status; a due fee has a separate payment flow.",
       "If community communication is available to your role, review its audience before posting. Do not publish another member personal details.",
@@ -355,7 +360,7 @@
       "funeral"
     ],
     "steps": [
-      "Choose Single or Family and the cover amount. Verify the monthly price and listed benefits.",
+      "Select Single or Family from the visible cover-type controls, then choose the cover amount and monthly premium. Verify the listed benefits. Only enabled types appear.",
       "Check reused member details, contact/address and nominated beneficiary. Family applicants may add a spouse and up to three children; children accept ID or birth date, and ages 21-25 require studying confirmation.",
       "Confirm details, select Review application, edit where needed, and submit. Stillborn benefit is separate from the three living-child entries.",
       "Church-plan applications open Cycle Pay for the exact saved premium. Legacy applications keep their existing wallet payment option. Submission itself does not charge.",
@@ -479,7 +484,8 @@
     ],
     "steps": [
       "Member: My payment methods supports hosted Add and Replace with explicit consent, masked card display, and Remove with renewal cancellation. No card data is entered in Duranki. Provider configuration and additive storage migration are required.",
-      "If opened as My payments, choose Service subscriptions or Top up wallet and verify the selected community/service/amount.",
+      "On My payments, verify the community name below the heading. In Make a payment, choose Service subscriptions or Top up wallet and review the service, amount and consent. My payment methods is alongside the form on desktop and below it on mobile. Payment history shows the register; unavailable controls do not confirm payment.",
+      "Selecting a different joined community updates the colour scheme and the My dashboard return link. Refresh keeps that selection. Always check the written community and service before confirming.",
       "For Trader Connect wallet subscription consent to the displayed one-month price, then Pay from wallet. Top-up availability is a separate provider setting.",
       "For provider checkout, read readiness before continuing and complete only the approved hosted provider flow.",
       "Admin: check Provider configuration and use Create request with the authorised member/community, amount, unique reference and description.",

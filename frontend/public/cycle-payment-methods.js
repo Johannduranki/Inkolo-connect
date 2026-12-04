@@ -2,10 +2,10 @@
   if(new URLSearchParams(location.search).get('purpose')==='funeral-premium')return;
   if(location.pathname.replace(/\/$/,'')!=='/payments/cycle')return;
   const section=document.createElement('section');section.id='payment-methods';
-  section.innerHTML=`<div class="methods-heading"><div><p class="eyebrow">CYCLE PAY</p><h2>My payment methods</h2></div><button id="card-add" type="button" disabled>Add card</button></div>
+  section.innerHTML=`<div class="methods-heading"><div><h2>My payment methods</h2></div><button id="card-add" type="button" disabled>Add card</button></div>
     <p id="card-status" role="status" aria-live="polite">Loading payment methods...</p><div id="card-list" class="method-list"></div>
     <dialog id="card-dialog" aria-labelledby="card-dialog-title"><form id="card-form"><h2 id="card-dialog-title">Add card</h2><p id="card-dialog-copy"></p><label class="card-consent"><input id="card-accept" type="checkbox" required><span id="card-consent-copy"></span></label><p id="card-error" role="alert"></p><div class="card-actions"><button id="card-close" type="button">Cancel</button><button id="card-confirm" type="submit">Continue to Cycle Pay</button></div></form></dialog>`;
-  document.querySelector('#billing').before(section);
+  document.querySelector('#billing').after(section);
   const $=id=>section.querySelector('#'+id),dialog=$('card-dialog');
   let data,operation,selected,key,busy=false;
   async function api(path='',method='GET',body){

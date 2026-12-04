@@ -34,7 +34,7 @@ export class WalletService {
     return of(wallet);
   }
 
-  getMemberWallet(memberId: string): Observable<Wallet | undefined> {
+  getMemberWallet(memberId: string): Observable<Wallet & { transactions: WalletTransaction[] }> {
     void memberId;
     return this.http.get<Wallet & { transactions: WalletTransaction[] }>(this.apiUrl);
   }

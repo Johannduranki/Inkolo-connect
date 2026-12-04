@@ -1,5 +1,10 @@
 <main
   class="dashboard-shell"
+  [class.community-themed]="!!memberCommunity()?.communityPalette"
+  [style.--community-primary]="memberCommunity()?.communityPalette?.primaryColor"
+  [style.--community-secondary]="memberCommunity()?.communityPalette?.secondaryColor"
+  [style.--community-accent]="memberCommunity()?.communityPalette?.accentColor"
+  [style.--community-background]="memberCommunity()?.communityPalette?.backgroundColor"
   [class.community-service-entry]="communityServiceEntry()"
 >
   @if (communityServiceEntry()) {
@@ -11,39 +16,9 @@
       tabindex="-1"
     ></iframe>
   }
-  <header class="topbar member-header">
-    <div class="header-brand-group">
-      <a class="brand" href="/dashboard" aria-label="Duranki dashboard">
-        <img class="header-logo" src="/duranki-up-logo.png" alt="Duranki">
-      </a>
-      <span class="top-powered-by">{{ "Powered by Duranki" | translate }}</span>
-    </div>
-
-      @if (user()) {
-        <app-role-switcher
-          [userFullName]="user()!.firstName + ' ' + user()!.lastName"
-        ></app-role-switcher>
-      }
-    <div class="account">
-      <app-language-selector [compact]="true" />
-      @if (user()) {
-        <div class="monthly-subscription-total" aria-label="Total monthly subscription fee">
-          <span>{{ "Monthly subscriptions" | translate }}</span>
-          <strong>{{ monthlySubscriptionTotal() }}</strong>
-        </div>
-        <span class="avatar" aria-hidden="true">
-          @if (profiles.profile().profilePhoto) {
-            <img [src]="profiles.profile().profilePhoto" alt="">
-          } @else {
-            {{ user()!.firstName.charAt(0) }}{{ user()!.lastName.charAt(0) }}
-          }
-        </span>
-      }
-      <button class="profile-button" type="button" (click)="profileOpen.set(true)">{{ "My Profile" | translate }}</button>
-      @if (hasStepupHistory()) { <a class="profile-button" href="/dashboard/stepup-boost">StepUp Boost history</a> }
-      <button class="sign-out" type="button" (click)="logout()">{{ "Sign out" | translate }}</button>
-    </div>
-  </header>
+  <header appMemberBar class="compact-member-bar" [member]="memberCommunity()" [user]="user()"
+    [picture]="profiles.profile().profilePhoto" [monthly]="monthlySubscriptionTotal()" [stepup]="hasStepupHistory()"
+    (profile)="profileOpen.set(true)" (signOut)="logout()"></header>
 
   <div class="member-workspace">
   <section class="subscribed-banner" aria-labelledby="subscribed-heading">
@@ -1516,7 +1491,6 @@
             <p>Discover items offered by trusted Duranki members.</p>
           </div>
           <div class="business-heading-actions">
-            <a data-wholesaler-link [href]="'/dashboard/wholesaler-orders?communityId=' + (memberCommunity()?.churchId || '')">Wholesaler Orders</a>
             <button type="button" class="business-tools-button" (click)="openBusinessCenter('BUY_SELL')">
               Business tools
             </button>
@@ -1656,6 +1630,13 @@
           <button type="button" (click)="clearMarketplaceFilters()">Clear</button>
         </section>
 
+        @if (marketplaceListState() === 'loading') {
+          <p class="marketplace-results-status" role="status">Loading listings...</p>
+        } @else if (marketplaceListState() === 'error') {
+          <p class="marketplace-results-status" role="status">Listings could not be loaded. <button type="button" (click)="applyMarketplaceFilters()">Try again</button></p>
+        } @else if (!marketplaceListings().length) {
+          <p class="marketplace-results-status" role="status">{{ marketplaceListState() === 'filtered' ? 'No items match your search.' : 'No items available yet.' }}</p>
+        }
         <div class="marketplace-grid">
           @for (listing of marketplaceListings(); track listing.id) {
             <article class="marketplace-item">

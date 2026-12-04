@@ -349,7 +349,7 @@ export function createApp({ databaseAvailable = true, accountStorage = 'platform
   for(const route of ['/dashboard/trader-training','/dashboard/services/trader-training','/dashboard/services/grant-distribution'])app.get(route,(_req,res)=>{res.set('Content-Security-Policy',String(res.get('Content-Security-Policy')||"default-src 'self'")+"; media-src 'self' https:");sendDashboard(res,'trader-training.html');});
   for(const file of ['trader-training.js','trader-training.css','trader-training-navigation.js','study-modules.js','study-modules.css'])app.get('/'+file,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(treasuryPublic,file)));
   app.get('/dashboard/branding',(_req,res)=>{res.set('Content-Security-Policy',"default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'self'; base-uri 'self'");sendDashboard(res,'branding.html');});
-  for(const file of ['branding.js','branding-display.js'])app.get('/'+file,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(treasuryPublic,file)));
+  for(const file of ['branding.js','branding-display.js','community-theme.js','community-theme.css'])app.get('/'+file,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(treasuryPublic,file)));
   for(const file of ['service-pricing.js','service-pricing.css'])app.get('/'+file,(_req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(treasuryPublic,file)));
   app.get('/dashboard/heritage',(_req,res)=>sendDashboard(res,'heritage.html'));
   for(const file of ['heritage.js','heritage.css'])app.get('/'+file,(_req,res)=>res.sendFile(path.join(treasuryPublic,file)));

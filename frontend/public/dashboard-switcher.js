@@ -47,7 +47,7 @@ export function scopedMemberLink(href, currentUrl) {
   const target = new URL(href, current);
   const memberPaths = ['/community', '/dashboard/member', '/dashboard'];
   if (target.origin !== current.origin || !memberPaths.includes(current.pathname) ||
-      !memberPaths.includes(target.pathname) || target.searchParams.has('communityId')) return target.href;
+      !(memberPaths.includes(target.pathname) || target.pathname==='/payments/cycle') || target.searchParams.has('communityId')) return target.href;
   const communityId = current.searchParams.get('communityId');
   if (communityId) {
     target.searchParams.set('communityId', communityId);

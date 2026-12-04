@@ -105,6 +105,7 @@ test('desktop and mobile complete the application and reach hosted checkout usin
   const app=express(),auth=(req,res,next)=>{if(req.get('authorization')!=='Bearer synthetic-session')return res.sendStatus(401);req.auth={sub:'member'};next();};
   app.use(express.json());const common={requireAuth:auth,resolveUser:async()=>f.state.users[0],readState:()=>f.state,updateState:fn=>fn(f.state)};
   app.get('/api/preferences/language',auth,(_req,res)=>res.json({language:'en'}));
+  app.put('/api/preferences/language',auth,(req,res)=>res.json({language:req.body.language}));
   app.use('/api/funeral-cover/member',createFuneralApplicationRouter(common));
   app.use('/api/cycle',createCycleRouter({...common,store:f.store,config:f.config,funeralBilling:f.billing}));
   const publicDir=fileURLToPath(new URL('../../frontend/public/',import.meta.url));
@@ -116,8 +117,15 @@ test('desktop and mobile complete the application and reach hosted checkout usin
   await context.addInitScript(()=>sessionStorage.setItem('duranki_access_token','synthetic-session'));
   await context.route('https://sandbox.cyclepay.net/**',route=>route.fulfill({status:200,contentType:'text/html',body:'<h1>Synthetic hosted checkout</h1>'}));
   await page.goto('http://127.0.0.1:'+server.address().port+'/dashboard/funeral-application?communityId=community-test');
-  await page.locator('#application').waitFor({state:'visible'});assert.equal(await page.locator('#cover-type option').count(),2);
-  await page.locator('#cover-type').selectOption('family');await page.locator('#plan').selectOption('church-family-35000');
+  await page.locator('#application').waitFor({state:'visible'});
+  const single=page.getByRole('radio',{name:'Single',exact:true}),family=page.getByRole('radio',{name:'Family',exact:true});
+  assert(await single.isVisible());assert(await family.isVisible());assert(await single.isChecked());
+  assert.deepEqual(await page.locator('#plan option').allTextContents(),['R20,000 / R54.00','R25,000 / R62.00','R30,000 / R70.00','R35,000 / R78.00']);
+  await family.check();assert.equal(await page.locator('#plan option').first().textContent(),'R20,000 / R86.00');
+  const language=page.getByRole('combobox',{name:'Language / Ulimi'});
+  await language.selectOption('zu');await page.getByRole('radio',{name:'Umuntu oyedwa',exact:true}).waitFor();assert(await page.getByRole('radio',{name:'Umndeni',exact:true}).isChecked());
+  assert.equal(await page.locator('#plan-label').textContent(),'Inani lomshwalense / inkokhelo yanyanga zonke');
+  await language.selectOption('en');await family.waitFor();await page.locator('#plan').selectOption('church-family-35000');
   assert.match(await page.locator('#price').innerText(),/134.00/);assert.equal(await page.locator('#child-count option').count(),4);
   await page.locator('#applicant [data-field=telephoneNumber]').fill('0990000101');await page.locator('#applicant [data-field=address]').fill('1 Test Street');await page.locator('#applicant [data-field=city]').fill('Test City');
   await page.locator('#include-spouse').check();await page.locator('#spouse [data-field=firstName]').fill('Synthetic');await page.locator('#spouse [data-field=lastName]').fill('Spouse');await page.locator('#spouse [data-field=dateOfBirth]').fill('1992-01-01');

@@ -25,6 +25,16 @@ input:hover,select:hover{border-color:#65a99d}
 input:read-only{background:#f2f6f5;color:#536b6d}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #d69a39;outline-offset:3px}
 .fields{gap:22px}
+.cover-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px 24px;align-items:end}
+.cover-options>fieldset[hidden]+label{grid-column:1/-1}
+#cover-type-field{padding:0;margin:0;border:0;min-inline-size:0}
+#cover-type-field legend{padding:0;margin-bottom:8px;font-size:16px;font-weight:600;line-height:1.5;color:#36585d}
+.cover-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cover-types label{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:50px;border:1px solid #b8cfcd;border-radius:8px;background:white;cursor:pointer}
+.cover-types label:has(:checked){background:#d9efe6;border-color:#248575;color:#15574d}
+.cover-types input[type=radio]{width:18px;min-height:0;height:18px;flex:0 0 18px;padding:0;margin:0;accent-color:#087d70}
+.cover-types span{overflow-wrap:anywhere}
+@media(max-width:700px){.cover-options{grid-template-columns:minmax(0,1fr)}}
 #spouse{padding:8px 0 24px}
 #children h3{color:#62608b;font-size:19px;margin-bottom:18px}
 #registered-member{font-size:19px;font-weight:600;line-height:1.6;color:#34655f}

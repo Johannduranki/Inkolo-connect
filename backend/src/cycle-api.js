@@ -4,6 +4,7 @@ import { cycleConfig, publicCycleConfig, signCyclePayload } from './cycle-pay.js
 import { billingTerms } from './cycle-billing.js';
 import {traderCheckout} from './wallet-checkout.js';
 import { joinableCommunities, findMembership } from './community-registration.js';
+import { communityPalette } from './community-palette.js';
 import { serviceCatalogue } from './service-pricing.js';
 import { memberCapabilities } from '../../frontend/public/member-service-catalogue.js';
 import { readPlatformState } from './platform-store.js';
@@ -32,7 +33,7 @@ export function createCycleRouter({requireAuth,resolveUser,store,readState=readP
     if(!billing)return res.status(503).json({message:'The payment storage adapter must be configured before database cutover.'});
     const state=readState(),settings=billing.settings(),cfg=config(),group=await identityLinks?.forUser(req.auth.sub);
     res.json({ready:!group&&cfg.ready,mode:cfg.mode,recurringReady:!group&&settings.recurringReady,topUpsEnabled:!group&&settings.topUpsEnabled,consolidationReview:!!group,termsVersion:billingTerms,
-      communities:joinableCommunities(state).filter(c=>findMembership(state,req.auth.sub,c)).map(c=>({id:c.id,name:c.name,tenantName:c.tenantName,aliases:c.aliases,walletCheckout:traderCheckout(c),walletEnabled:billing.enabled(c,'wallet'),services:Object.entries(serviceCatalogue).filter(([code])=>billing.enabled(c,code)).map(([code,name])=>({code,name,mode:billing.price(code,c)?.mode||'unconfigured',amountCents:billing.price(code,c)?.amountCents,revision:billing.price(code,c)?.revision,paidUntil:(state.walletPaidPeriods||[]).findLast(r=>r.userId===String(req.auth.sub)&&r.communityId===c.id&&r.serviceCode===code)?.paidUntil,issue:memberCapabilities[code]?.issue||''}))})),subscriptions:await billing.list(req.auth.sub)});
+      communities:joinableCommunities(state).filter(c=>findMembership(state,req.auth.sub,c)).map(c=>({id:c.id,name:c.name,tenantName:c.tenantName,aliases:c.aliases,communityPalette:communityPalette(state,c),walletCheckout:traderCheckout(c),walletEnabled:billing.enabled(c,'wallet'),services:Object.entries(serviceCatalogue).filter(([code])=>billing.enabled(c,code)).map(([code,name])=>({code,name,mode:billing.price(code,c)?.mode||'unconfigured',amountCents:billing.price(code,c)?.amountCents,revision:billing.price(code,c)?.revision,paidUntil:(state.walletPaidPeriods||[]).findLast(r=>r.userId===String(req.auth.sub)&&r.communityId===c.id&&r.serviceCode===code)?.paidUntil,issue:memberCapabilities[code]?.issue||''}))})),subscriptions:await billing.list(req.auth.sub)});
   });
   router.post('/billing',rateLimit({windowMs:60000,limit:10,standardHeaders:true,legacyHeaders:false}),async (req,res)=>{
     if(!billing)return res.status(503).json({message:'Payment storage is not configured.'});

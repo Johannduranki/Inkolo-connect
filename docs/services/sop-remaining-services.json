@@ -1,6 +1,6 @@
 {
   "tenancy": {
-    "role": "Assigned member; tenant staff with the matching permission",
+    "role": "Assigned member; scoped community coordinator; tenant staff with the matching permission",
     "route": "/dashboard/tenant",
     "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
     "steps": [
@@ -10,8 +10,12 @@
       "With users.manage permission, open Users & Permissions. Choose Add User, enter the telephone number and new-account fields where required, and select only the permissions needed.",
       "For existing staff choose Edit access, adjust allowed permissions or access status, and select Save access. Review the refreshed row. You cannot grant a permission you do not have.",
       "For branding open the tenant/community logo link, choose the exact scope, upload a PNG or JPG of no more than 2 MB, and Save logo. Refresh and verify the selected scope.",
+      "Member screens use the canonical community's saved colours, including church records under its confirmed legacy alias. Missing or invalid colour fields use community defaults. Logo uploads do not overwrite colours. A community without a saved or named palette receives a stable default based on its identifier.",
+      "Ecosa Connect uses the Ethiopian Church of South Africa header crest and purple, gold and cream colours from https://ecosaconnect.co.za/ as defaults. The crest is served by Duranki without contacting the church website from a member's browser. An explicitly saved branding-directory logo takes precedence.",
+      "On the member and community dashboards the fixed bar centres the selected community's logo. Saved directory logos take precedence over confirmed church branding (including an alias), then bundled defaults for Trader Connect, Inkolo Connect, Zion Unity Connect and Ecosa Connect. MK Chaplains uses its saved logo. If a logo is missing or fails to load, the community name remains visible; do not copy another community's logo.",
       "Use Assigned services to inspect the Duranki assignment. Ask the platform administrator to change pricing or assignment; tenant staff do not configure products.",
-      "For community communications use only the scoped community page. Confirm the recipient group before posting and check the message in that community, not another."
+      "For community communications use only the scoped community page. Confirm the recipient before sending a private in-app message. Recipients can open the sender in My community contacts and reply.",
+      "Community coordinators sign in using their member telephone number and password and complete MFA. In Account select Community admin dashboard. Enter event name, date, venue and optional details, publish once, then switch to Member dashboard to verify the post. If status is uncertain, refresh before retrying. Membership alone never grants publishing rights; an active coordinator assignment is required for the selected tenant and community."
     ],
     "exceptions": [
       "An empty tenant list means no assigned workspace, not permission to create a replacement tenant.",
@@ -60,6 +64,7 @@
     "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
     "steps": [
       "Open Buy and Sell from the assigned member service. Check community context and any access price before entering.",
+      "An active member can open the marketplace with no items. Select List an item to start a listing; use Clear when no items match a search. If listings could not be loaded, use Try again instead of treating the marketplace as empty. Wholesaler Orders is a separate service.",
       "Seller: create a listing using the listing form. Enter accurate product details, category, price and location; upload only authorised images and submit once.",
       "Confirm the listing appears in the fetched catalogue. To change a listing, use the own-listing edit controls and verify the updated result after refresh.",
       "Buyer: open the intended listing and start its conversation. Check the listing and recipient before sending a message; do not expose private documents in chat.",
@@ -84,7 +89,7 @@
     "route": "Member dashboard > Job Search",
     "review": "Source-reviewed operating procedure; hands-on production validation not claimed",
     "steps": [
-      "Open Job Search and inspect available listings. Verify employer, work details and location before contacting anyone.",
+      "Open Job Search and inspect available listings. Use Post a job for a vacancy; wholesale ordering is a separate service and is not in this screen. Verify employer, work details and location before contacting anyone.",
       "Poster: use the new-job form to publish the required job details. Verify the listing appears after reload; edit only listings you own.",
       "Applicant: use application/chat controls only for synthetic demonstrations until persistent application and message storage is integrated. Those services currently keep records in frontend memory.",
       "Do not describe a displayed local application status as a submitted employer application. Arrange actual hiring communications using the approved external recruitment process.",

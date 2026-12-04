@@ -2,6 +2,7 @@ import {identityBirthDate} from './identity-birth-date.js';
 const $=id=>document.getElementById(id),communityId=new URLSearchParams(location.search).get('communityId')||'';
 let data,busy=false,draft;
 const money=c=>'R'+(c/100).toFixed(2),church=()=>data?.productCode==='church-funeral-plan';
+const coverAmount=new Intl.NumberFormat('en-GB');
 $('back').href='/dashboard/member?communityId='+encodeURIComponent(communityId);
 async function api(method='GET',body,path=''){
  const response=await fetch('/api/funeral-cover/member'+path+(method==='GET'?'?communityId='+encodeURIComponent(communityId):''),{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+(sessionStorage.getItem('duranki_access_token')||localStorage.getItem('duranki_access_token')||'')},body:body?JSON.stringify(body):undefined,cache:'no-store'});
@@ -69,8 +70,9 @@ function children(){
  while($('children').children.length<count){const index=$('children').children.length+1,section=document.createElement('div'),fields=document.createElement('div');text(section,'h3','Child '+index);fields.className='fields';person(fields,'Child '+index,true);section.append(fields);$('children').append(section);}
 }
 function plans(){
- const available=church()?data.plans.filter(p=>p.type===$('cover-type').value):data.plans;
- $('plan').replaceChildren(...available.map(p=>new Option(church()?money(p.coverAmountCents)+' cover':p.name+' - '+(p.type==='single'?'Single':'Family')+' - '+money(p.amountCents)+' per month',p.id)));
+ const type=$('cover-type-field').querySelector('input:checked')?.value;
+ const available=church()?data.plans.filter(p=>p.type===type):data.plans;
+ $('plan').replaceChildren(...available.map(p=>new Option(church()?'R'+coverAmount.format(p.coverAmountCents/100)+' / '+money(p.amountCents):p.name+' - '+(p.type==='single'?'Single':'Family')+' - '+money(p.amountCents)+' per month',p.id)));
  family();
 }
 function paymentUrl(a){return '/payments/cycle?'+new URLSearchParams({purpose:'funeral-premium',communityId:a.communityId,applicationId:a.id});}
@@ -87,7 +89,12 @@ async function load(){
    $('summary-plan').textContent=a.plan.name+' - '+(a.plan.type==='single'?'Single':'Family')+' cover';$('summary-amount').textContent='Monthly amount payable: '+money(a.amountCents);return;
   }
   $('member').replaceChildren();person($('member'),'Member');$('spouse').replaceChildren();person($('spouse'),'Spouse',true,true);$('children').replaceChildren();$('include-spouse').checked=false;$('spouse').hidden=true;
-  $('cover-type-field').hidden=!church();$('plan-label').textContent=church()?'Cover amount':'Cover plan';
+  $('cover-type-field').hidden=!church();$('plan-label').textContent=church()?'Cover amount / monthly premium':'Cover plan';
+  if(church()){
+   const choices=[...$('cover-type-field').querySelectorAll('input')];
+   for(const choice of choices){const enabled=data.plans.some(p=>p.type===choice.value);choice.disabled=!enabled;choice.parentElement.hidden=!enabled;if(!enabled)choice.checked=false;}
+   if(!choices.some(choice=>choice.checked)){const first=choices.find(choice=>!choice.disabled);if(first)first.checked=true;}
+  }
   for(const id of ['contact-section','beneficiary-section'])$(id).hidden=!church();
   $('applicant').replaceChildren();$('beneficiary').replaceChildren();
   if(church()){
@@ -100,7 +107,7 @@ async function load(){
   plans();
  }catch(e){$('status').textContent=e.message;$('application').hidden=true;}
 }
-$('cover-type').onchange=plans;$('plan').onchange=family;$('child-count').onchange=children;
+$('cover-type-field').onchange=plans;$('plan').onchange=family;$('child-count').onchange=children;
 $('include-spouse').onchange=()=>{$('spouse').hidden=!$('include-spouse').checked;for(const i of $('spouse').querySelectorAll('input'))i.disabled=!$('include-spouse').checked;};
 $('application').onsubmit=e=>{
  e.preventDefault();const plan=data.plans.find(p=>p.id===$('plan').value);if(!plan||busy)return;

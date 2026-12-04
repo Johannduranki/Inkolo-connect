@@ -1,0 +1,53 @@
+/* Applied only to a selected community workspace. Keep errors, holds and disabled states semantic. */
+.community-themed {
+  --brand-ink:color-mix(in srgb,var(--community-primary) 43%,#0f2231);
+  --brand-action:color-mix(in srgb,var(--community-secondary) 43%,#122838);
+  --brand-paper:color-mix(in srgb,var(--community-background) 35%,white);
+  --brand-line:color-mix(in srgb,var(--community-secondary) 34%,#d5dfe2);
+  --inkolo-navy:var(--brand-ink);
+  --inkolo-blue:var(--brand-action);
+  --inkolo-bright:var(--community-secondary);
+  --inkolo-green:var(--community-accent);
+  --inkolo-lime:var(--community-accent);
+  --inkolo-ice:var(--brand-paper);
+  --inkolo-border:var(--brand-line);
+}
+@supports (color:oklch(from red l c h)) {
+  .community-themed {
+    --brand-action:oklch(from var(--community-secondary) min(l, .49) c h);
+    --brand-ink:oklch(from var(--community-primary) min(l, .40) c h);
+  }
+}
+.community-themed:is(.community-page,.dashboard-shell),body.community-themed {
+  background:var(--brand-paper);
+}
+.community-themed:is(.community-page,.dashboard-shell) > header.compact-member-bar,body.community-themed > header {
+  background:color-mix(in srgb,var(--community-secondary) 8%,white);
+  border-bottom:3px solid var(--community-secondary);
+}
+.community-themed.community-page .community-workspace-banner {
+  background:linear-gradient(115deg,var(--brand-paper),color-mix(in srgb,var(--community-accent) 15%,white));
+  border-color:var(--brand-line);
+}
+.community-themed.community-page .community-header-title p,
+.community-themed.dashboard-shell .marketplace-heading h2,body.community-themed main :is(h1,h2) {color:var(--brand-ink)}
+.community-themed.community-page :is(.community-header-payments,.more-services-button),
+.community-themed.community-page .membership-payment a,
+.community-themed.dashboard-shell .marketplace-filters button,
+.community-themed.dashboard-shell .business-heading-actions button:not(.business-tools-button) {
+  background:var(--brand-action);border-color:var(--brand-action);color:#fff;
+}
+.community-themed.community-page .membership-payment,
+.community-themed.dashboard-shell .marketplace-modal {background:var(--brand-paper);border-color:var(--brand-line)}
+.community-themed.dashboard-shell .marketplace-heading,
+.community-themed.dashboard-shell .member-header .registered-community {border-inline-start:3px solid var(--community-accent);padding-inline-start:12px}
+.community-themed.community-page :is(.section-heading,.community-panel-heading,.direct-communication-heading) > p {color:var(--brand-action)}
+body.member-payments.community-themed {--ink:var(--brand-ink);--teal:var(--brand-action);--line:var(--brand-line)}
+body.member-payments.community-themed header a[aria-current="page"],
+body.member-payments.community-themed #notice {background:color-mix(in srgb,var(--community-secondary) 10%,white);border-color:var(--community-secondary)}
+body.member-payments.community-themed .billing-tabs button[aria-pressed="true"] {background:var(--brand-action)}
+body.member-payments.community-themed #payment-methods {border-color:var(--community-accent)}
+body.member-payments.community-themed #payment-community-name {
+  padding-inline-start:9px;border-inline-start:4px solid var(--community-accent);color:var(--brand-ink);
+}
+body.community-themed:not(.member-payments) main button:not(:disabled):not([aria-pressed=false]):not([class*="danger"]) {border-color:var(--brand-line)}

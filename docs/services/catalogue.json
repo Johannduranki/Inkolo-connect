@@ -50,11 +50,13 @@
     "entryPoints": [
       "backend/src/tenant-access.js",
       "backend/src/community-registration.js",
+      "backend/src/community-events.js",
       "backend/src/community-selection.js"
     ],
     "tests": [
       "backend/test/tenant-access.test.js",
       "backend/test/community-registration.test.js",
+      "backend/test/community-events.test.js",
       "backend/test/community-landing.test.js"
     ],
     "dependsOn": [
@@ -71,6 +73,7 @@
       ],
       "Communications": [
         "Authorize community messages",
+        "Publish events to an assigned community",
         "Scope community reports"
       ]
     }

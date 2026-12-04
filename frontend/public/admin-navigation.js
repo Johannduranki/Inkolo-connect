@@ -32,6 +32,10 @@ export function attachPlatformReturnLink(header, roles, pathname, doc = document
 }
 
 export function attachPageLocation(groups = [], doc = document, currentLocation = location) {
+  if (currentLocation.pathname.replace(/\/+$/, '') === '/community') {
+    doc.getElementById('duranki-page-location')?.remove();
+    return;
+  }
   const header=doc.querySelector('header');if(!header)return;
   const names={'/dashboard/platform-admin':'Platform administration','/dashboard/member':'Member dashboard','/dashboard/tenant':'Tenant workspace','/dashboard/service-pricing':'Service configuration','/dashboard/wholesaler-orders':'Wholesaler Orders','/dashboard/community-reports':'Community reports','/dashboard/branding':'Tenant and community branding','/dashboard/users':'User directory','/dashboard/trader-training':'Trader Training','/dashboard/treasury':'Treasury','/dashboard/accounting':'Accounting','/dashboard/cycle':'Cycle Pay','/payments/cycle':'My payments','/dashboard/heritage':'Heritage','/community':'My community','/login':'Sign in / Register','/two-factor':'Two-step verification'};
   const path=currentLocation.pathname,params=new URLSearchParams(currentLocation.search);

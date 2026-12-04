@@ -14,7 +14,7 @@ const scope = {serviceCodes:[...rows.map(r=>r.code),'unknown-service']};
 test('member cards hide missing configuration and provider workflows without deleting catalogue rows',()=>{
   const cards=reconcileMemberCatalogue([],rows);
   assert.equal(cards.length,rows.length);
-  assert.deepEqual(scopedMemberCatalogue(cards,scope,true).map(c=>c.canonicalCode),['marketplace','jobs']);
+  assert.deepEqual(scopedMemberCatalogue(cards,scope,true).map(c=>c.canonicalCode),['marketplace','jobs','wallet']);
   assert.equal(scopedMemberCatalogue(cards,scope).length,rows.length+1);
   assert.deepEqual(scopedMemberCatalogue(reconcileMemberCatalogue([],rows,false),scope,true),[]);
 });

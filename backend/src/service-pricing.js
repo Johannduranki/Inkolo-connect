@@ -1,6 +1,6 @@
 import express from 'express';
 import {traderCheckout} from './wallet-checkout.js';
-import { memberCapabilities } from '../../frontend/public/member-service-catalogue.js';
+import { catalogueCapability } from '../../frontend/public/member-service-catalogue.js';
 import { tenantDirectory, platformAdmin, permissionsFor } from './tenant-access.js';
 import { joinableCommunities } from './community-registration.js';
 import { salesCommission, saveSalesCommission, salesCommissionQuote } from './sales-commission.js';
@@ -35,7 +35,9 @@ export function configuredSubscriptionPlan(state, serviceCode, planCode, context
   if(context.id && !serviceEnabled(state,context,code)) return {error:403,message:'This service is not enabled for your community.'};
   if(code==='wholesale-ordering')return {error:403,message:'Wholesale ordering requires a paid monthly subscription.'};
   if(!Object.hasOwn(serviceCatalogue,code))return {error:400,message:'Choose a valid service.'};
-  if(memberCapabilities[code]?.issue)return {error:503,message:memberCapabilities[code].detail||'This member service is not implemented yet. No subscription or payment was recorded.'};
+  if(code==='wallet'&&!context.id)return {error:403,message:'Join a community with Wallet access first.'};
+  const capability=catalogueCapability(code,price?.mode);
+  if(capability.issue)return {error:503,message:capability.detail||'This member service is not implemented yet. No subscription or payment was recorded.'};
   if(!price) return {error:409,message:'This service price has not been configured by the platform administrator.'};
   const expected=price.mode==='free'?'configured-free':'configured-monthly';
   if(planCode!==expected&&!(price.mode==='free'&&planCode==='free'))return {error:400,message:'The service price changed. Refresh the page and review the current plan.'};
@@ -77,7 +79,8 @@ export function createServicePricingRouter({requireAuth,resolveUser,readState,up
     const canEdit=req.query.member!=='true'&&canConfigureServices(state,user,scope.tenantId,scope.community);
     res.set('Cache-Control','no-store').json({canEdit,scope:{level:scope.level,tenantId:scope.tenantId,communityId:scope.communityId},services:Object.entries(serviceCatalogue).filter(([code])=>canEdit||(scope.tenantId&&assignedServiceCodes(state,scope.tenantId).includes(code)&&(!scope.community||code!=='wholesale-ordering'||serviceEnabled(state,scope.community,code)))).map(([code,name])=>{
       const price=effectiveServicePrice(state,code,scope),own=ownServiceSetting(state,code,scope);
-      const visible={code,name,currency:'ZAR',billingInterval:'monthly',mode:price?.mode||'unconfigured',amountCents:price?.amountCents??null,revision:canEdit?own?.revision||0:price?.revision||0,effectiveRevision:price?.revision||0,priceSource:price?.source||'unconfigured',inheritPrice:scope.level!=='platform'&&(!own||own.inheritPrice===true),enabled:own?.enabled??null,effectiveEnabled:scope.community?serviceEnabled(state,scope.community,code):scope.tenantId?(state.servicePricing?.[code]?.enabled!==false&&(own?.enabled??!!state.cycleServiceAvailability?.tenants?.find(t=>t.id===scope.tenantId)?.serviceCodes?.some(s=>canonicalService(s)===code))):own?.enabled!==false,walletCheckout:traderCheckout(scope.community),checkoutReady:traderCheckout(scope.community)||checkoutReady(),readiness:memberCapabilities[code]?.issue||'Member screen available',readinessDetail:memberCapabilities[code]?.detail||''};
+      const capability=catalogueCapability(code,price?.mode);
+      const visible={code,name,currency:'ZAR',billingInterval:'monthly',mode:price?.mode||'unconfigured',amountCents:price?.amountCents??null,revision:canEdit?own?.revision||0:price?.revision||0,effectiveRevision:price?.revision||0,priceSource:price?.source||'unconfigured',inheritPrice:scope.level!=='platform'&&(!own||own.inheritPrice===true),enabled:own?.enabled??null,effectiveEnabled:scope.community?serviceEnabled(state,scope.community,code):scope.tenantId?(state.servicePricing?.[code]?.enabled!==false&&(own?.enabled??!!state.cycleServiceAvailability?.tenants?.find(t=>t.id===scope.tenantId)?.serviceCodes?.some(s=>canonicalService(s)===code))):own?.enabled!==false,walletCheckout:traderCheckout(scope.community),checkoutReady:traderCheckout(scope.community)||checkoutReady(),readiness:capability.issue||'Member screen available',readinessDetail:capability.detail||''};
       const commission=salesCommission(state,code);
       if(commission&&canEdit)Object.assign(visible,{salesCommission:commission,canEditCommission:true});
       return canEdit?{...visible,costCents:price?.costCents??null,shares:price?.shares??null}:visible;

@@ -3,7 +3,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService, ServiceSubscription, User } from './auth.service';
 import { ProfileModalComponent } from './profile-modal.component';
-import { RoleSwitcherComponent } from './shared/components/role-switcher/role-switcher.component';
+import { MemberBarComponent } from './member-bar.component';
 import {
   Church,
   ChurchBranch,
@@ -34,6 +34,8 @@ interface ChurchEvent {
   description: string;
 }
 
+interface PublishedEvent { id:string; title:string; date:string; venue:string; details:string }
+
 interface CommunityChatMessage {
   author: string;
   initials: string;
@@ -45,7 +47,7 @@ interface CommunityChatMessage {
 @Component({
   selector: 'app-community',
   standalone: true,
-  imports: [ReactiveFormsModule, ProfileModalComponent, RoleSwitcherComponent, EcosaEventsComponent],
+  imports: [ReactiveFormsModule, ProfileModalComponent, MemberBarComponent, EcosaEventsComponent],
   templateUrl: './community.component.html',
   styleUrl: './community.component.css'
 })
@@ -64,7 +66,6 @@ export class CommunityComponent implements OnInit {
   readonly membershipNotice = signal('');
   readonly profileOpen = signal(false);
   readonly subscriptions = signal<ServiceSubscription[]>([]);
-  readonly walletOpen = signal(false);
   readonly walletBrandLogo = signal('');
   readonly walletBrandName = signal('Duranki');
   readonly openingService = signal<{
@@ -99,12 +100,12 @@ export class CommunityComponent implements OnInit {
     eduu: { name: 'EduU', image: '/service-education.png', accent: '#087ce8' },
     'vuma-fibre': { name: 'Vuma Force', image: '/service-vuma-fibre.png', accent: '#8c2be2' },
     'catch-a-ride': { name: 'Catch a Ride', image: '/service-catch-a-lift.png', accent: '#48b824' },
+    'parcel-deliveries': { name: 'Deliveries', image: '/service-deliveries.svg', accent: '#007a79' },
     kzncc: { name: 'KZNCC', image: '/service-kzncc.png', accent: '#087ce8' },
     'keycha-properties': { name: 'Keytcha Properties', image: '/service-keycha-properties.png', accent: '#48b824' },
     wallet: { name: 'My Wallet', image: '/service-my-wallet.png', accent: '#087ce8' }
   };
   readonly communityShortcutCodes = [
-    'wallet',
     'referral',
     'build-up-balance',
     'keycha-properties',
@@ -136,6 +137,22 @@ export class CommunityComponent implements OnInit {
   };
 
   readonly events: ChurchEvent[] = [];
+  readonly membershipLoaded = signal(false);
+  readonly publishedEvents = signal<PublishedEvent[]>([]);
+  readonly eventNotice = signal('');
+  readonly savingEvent = signal(false);
+  readonly adminRequested = this.route.snapshot.queryParamMap.get('workspace') === 'admin';
+  adminWorkspace(): boolean { return this.adminRequested && this.memberCommunity()?.canManageCommunity === true; }
+  private get scopeId(): string { return this.memberCommunity()?.churchId || ''; }
+  publishEvent(form:HTMLFormElement): void {
+    if (!this.adminWorkspace() || this.savingEvent() || !form.reportValidity()) return;
+    const fields=new FormData(form),body={title:fields.get('title'),date:fields.get('date'),venue:fields.get('venue'),details:fields.get('details')};
+    this.savingEvent.set(true);this.eventNotice.set('');
+    this.http.post<PublishedEvent>('/api/platform/community/events',{...body,communityId:this.scopeId}).subscribe({
+      next:event=>{this.publishedEvents.update(rows=>[...rows,event].sort((a,b)=>a.date.localeCompare(b.date)));form.reset();this.savingEvent.set(false);this.eventNotice.set('Event published to this community.');},
+      error:()=>{this.savingEvent.set(false);this.eventNotice.set('Could not confirm publication. Refresh the events before retrying.');}
+    });
+  }
 
   ngOnInit(): void {
     this.profiles.load().subscribe();
@@ -143,9 +160,15 @@ export class CommunityComponent implements OnInit {
       next: (user) => {
         this.user.set(user);
         this.loadWalletBranding(user.id);
-        this.loadDirectContacts();
-        this.communities.getMemberCommunity(String(user.id), this.route.snapshot.queryParamMap.get('communityId') ?? undefined).subscribe((community) => {
+        this.communities.getMemberCommunity(String(user.id), this.route.snapshot.queryParamMap.get('communityId') ?? undefined).subscribe({next: (community) => {
           this.memberCommunity.set(community);
+          this.membershipLoaded.set(true);
+          if (community?.churchId) {
+            this.loadDirectContacts();
+            this.http.get<PublishedEvent[]>('/api/platform/community/events',{params:{communityId:community.churchId}}).subscribe({
+              next:rows=>this.publishedEvents.set(rows),error:()=>this.eventNotice.set('Community events are unavailable. Refresh to retry.')
+            });
+          }
           if (community?.churchId && !user.communityMembershipAccess?.exempt) {
             this.http.get('/api/cycle/billing').subscribe({
               next: (billing) => this.membershipPayment.set(membershipPayment(billing, community.churchId)),
@@ -155,7 +178,7 @@ export class CommunityComponent implements OnInit {
           this.churchSelection.setValue(community?.churchId ?? '');
           this.branchSelection.setValue(community?.branchId ?? '');
           this.loadBranches(false);
-        });
+        }, error: () => this.membershipNotice.set('Community details are unavailable. Please refresh to retry.')});
       },
       error: () => this.logout()
     });
@@ -174,7 +197,7 @@ export class CommunityComponent implements OnInit {
   }
 
   communityBranding(): CommunityBranding {
-    return this.selectedKznccChurch()?.branding ?? {
+    return this.memberCommunity()?.communityPalette ?? this.selectedKznccChurch()?.branding ?? {
       primaryColor: '#062d6b',
       secondaryColor: '#087ce8',
       accentColor: '#58c91a',
@@ -278,7 +301,8 @@ export class CommunityComponent implements OnInit {
 
   activeServices() {
     return this.subscriptions()
-      .filter((subscription) => subscription.status === 'active')
+      .filter((subscription) => subscription.status === 'active' &&
+        (subscription.serviceCode !== 'wallet' || this.memberCommunity()?.serviceConfiguration?.serviceCodes.includes('wallet')))
       .map((subscription) => ({
         ...subscription,
         ...(this.serviceDetails[subscription.serviceCode] ?? {
@@ -400,7 +424,8 @@ export class CommunityComponent implements OnInit {
       this.memberSearchResults.set([]);
       return;
     }
-    this.memberCommunication.searchMembers(query).subscribe({
+    if(!this.scopeId) return;
+    this.memberCommunication.searchMembers(query,this.scopeId).subscribe({
       next: (members) => this.memberSearchResults.set(members),
       error: ({ error }) =>
         this.directCommunicationNotice.set(
@@ -410,7 +435,7 @@ export class CommunityComponent implements OnInit {
   }
 
   addDirectContact(member: CommunityMemberContact): void {
-    this.memberCommunication.addContact(member.id).subscribe({
+    this.memberCommunication.addContact(member.id,this.scopeId).subscribe({
       next: (contact) => {
         this.directContacts.update((contacts) =>
           contacts.some(({ id }) => id === contact.id)
@@ -432,7 +457,7 @@ export class CommunityComponent implements OnInit {
   openDirectConversation(member: CommunityMemberContact): void {
     this.selectedDirectMember.set(member);
     this.directCommunicationNotice.set('');
-    this.memberCommunication.getConversation(member.id).subscribe({
+    this.memberCommunication.getConversation(member.id,this.scopeId).subscribe({
       next: (messages) => this.directMessages.set(messages),
       error: ({ error }) =>
         this.directCommunicationNotice.set(
@@ -445,7 +470,7 @@ export class CommunityComponent implements OnInit {
     const contact = this.selectedDirectMember();
     const text = this.directMessage.value.trim();
     if (!contact || !text) return;
-    this.memberCommunication.sendMessage(contact.id, text).subscribe({
+    this.memberCommunication.sendMessage(contact.id, text,this.scopeId).subscribe({
       next: (message) => {
         this.directMessages.update((messages) => [...messages, message]);
         this.directMessage.setValue('');
@@ -473,7 +498,7 @@ export class CommunityComponent implements OnInit {
   }
 
   private loadDirectContacts(): void {
-    this.memberCommunication.getContacts().subscribe({
+    this.memberCommunication.getContacts(this.scopeId).subscribe({
       next: (contacts) => this.directContacts.set(contacts)
     });
   }

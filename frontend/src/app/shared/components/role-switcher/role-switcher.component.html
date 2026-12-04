@@ -20,7 +20,7 @@
     }
   }
   @if ((activeRole$ | async) === 'Member') {
-    @if (communities().length === 1) {
+    @if (showRegisteredCommunity && communities().length === 1) {
       <div class="registered-community" aria-label="Registered community">
         <span>{{ 'Community' | translate }}</span>
         <strong>{{ communities()[0].name }}</strong>

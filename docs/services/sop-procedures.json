@@ -44,11 +44,12 @@
   "funeral": {
     "role": "Duranki platform admin for configuration and assignments; member for applications and premium payment",
     "route": "/dashboard/funeral-application",
-    "review": "Draft operational SOP; local synthetic verification only. Insurer acceptance, policy terms and real Cycle Pay are not certified.",
+    "review": "Draft operational SOP; synthetic application checks and dev-server community/service activation verified. Insurer acceptance, policy terms and real Cycle Pay are not certified.",
     "steps": [
       "Duranki admin: open /dashboard/funeral-cover and select the catalogue. Keep legacy plans separate. Assign The Church Funeral Plan to the approved community and ensure the parent tenant has funeral-cover assigned at Duranki level.",
+      "A community may be activated before it has members. Verify the active community and its parent tenant in the target environment, then check that its display name appears in the public registration selector. Ecosa Connect belongs to Inkolo Connect; MK Chaplains Connect belongs to Ingwe Connect. A code deployment alone does not transfer these database settings. Back up the target database and preserve existing records when transferring approved configuration.",
       "Verify the flyer prices: single R54/R62/R70/R78 and family R86/R102/R118/R134 for R20,000/R25,000/R30,000/R35,000 cover respectively. Unknown cost prices remain unconfigured, not assumed zero. Save and reload.",
-      "Member: open funeral cover from the joined community. Choose Single or Family, then the cover amount. Review the monthly premium and benefits.",
+      "Member: open funeral cover from the joined community. Single and Family are shown side by side when both are enabled. Select the cover type, then choose the cover amount and its listed monthly premium. Review the benefits.",
       "Review reused member details and complete missing contact/address and beneficiary details. Family cover allows an optional spouse (18-80) and up to three living children. Enter a child ID or birth date; a supplied valid ID derives the birth date. Confirm studying for ages 21-25. Stillborn cover is a separate benefit, not a fourth child application row.",
       "Confirm the displayed amount, open Review application and check all people and contact details. Edit if needed, then submit. The saved application is unpaid and awaits provider confirmation.",
       "Church-plan applications continue to /payments/cycle with the funeral-premium purpose and saved application/community. Review the amount and consent to one monthly premium. Card details stay on Cycle Pay. No automatic debits are authorised. Repeat attempts reuse the same request for that application/period.",
@@ -85,6 +86,7 @@
     "route": "/dashboard/member",
     "review": "Code-reviewed controls; external funding is configuration-dependent",
     "steps": [
+      "On your selected community dashboard, choose Activate My Wallet when Duranki has assigned and enabled free access. Review the Wallet terms and confirm. This activates access only: it does not fund the wallet, charge a fee or start collections. Returning members choose Open My Wallet.",
       "Sign in and inspect your available balance, not just total balance. Resolve any wallet hold before spending.",
       "Use the relevant subscription, funeral or wholesale screen to authorise the exact displayed payment.",
       "After a successful response, verify the receipt and remaining available balance.",
@@ -136,7 +138,7 @@
     "route": "/dashboard/cycle",
     "review": "Sandbox procedure only until provider and live approval verified",
     "steps": [
-      "Confirm the provider sandbox contract and consent requirements before testing new card functionality.",
+      "Confirm the provider sandbox merchant, signing secret, notification key and approved test cards before enabling checkout. Use the current HTTPS origin for the callback and return links; see docs/CYCLE-PAY-SETUP.txt for the legacy setting mapping.",
       "Use synthetic accounts and isolated test storage. Confirm sandbox mode and readiness indicators.",
       "Create a scoped request and launch only the approved provider-hosted checkout. Do not collect card security codes in Duranki.",
       "Verify the signed server notification and reconcile amount, currency and account before accepting success.",
@@ -150,6 +152,7 @@
     ],
     "exceptions": [
       "Do not place keys, tokens, card details or identity documents in SOPs or Jira.",
+      "A sandbox URL in the backup does not make its merchant and keys sandbox credentials. The reviewed legacy configuration and credential rows are production; never import them into dev. Keep live approval, recurring collections, saved-card enrollment and wallet top-ups off during funeral sandbox acceptance.",
       "Saved-card lifecycle is implemented and tested with mock provider responses only. CYCLE_CARDS_ENABLED and CYCLE_CARDS_PROVIDER_VERIFIED remain off until real provider sandbox acceptance. Do not set these flags from a unit-test result.",
       "Apply additive migration 024 only after backing up the target database. Missing card tables must not break existing payments. No existing member database was migrated during synthetic testing.",
       "An uncertain reversal remains REVIEW and is not dispatched again. A stale pending setup or review state requires provider reconciliation; do not delete its record or invent another reference to bypass it."

@@ -41,6 +41,7 @@ export class RoleSwitcherComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void { this.communityRequest?.unsubscribe(); this.communities.set([]); }
 
   @Input({ required: true }) userFullName = '';
+  @Input() showRegisteredCommunity = true;
 
   readonly availableRoles$ = this.roles.getUserRoles();
   readonly activeRole$ = this.roles.activeRole$;

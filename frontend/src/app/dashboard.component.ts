@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe, NgStyle } from '@angular/common';
-import {LanguageComponent,TranslatePipe} from './language.component';
+import {TranslatePipe} from './language.component';
 import { memberCapabilities, reconcileMemberCatalogue, scopedMemberCatalogue, programmeContext } from '../../public/member-service-catalogue.js';
 import { resolveCommunityConfiguration } from '../../public/tenant-service-policy.js';
 import { ChangeDetectorRef, Component, OnInit, inject, signal } from '@angular/core';
@@ -13,7 +13,7 @@ import {
   User
 } from './auth.service';
 import { ProfileModalComponent } from './profile-modal.component';
-import { RoleSwitcherComponent } from './shared/components/role-switcher/role-switcher.component';
+import { MemberBarComponent } from './member-bar.component';
 import { Church, ChurchBranch, MemberCommunity } from './core/models/member-community.model';
 import { MemberCommunityService } from './core/services/member-community.service';
 import {
@@ -76,6 +76,7 @@ interface Service {
   catalogueStatus?: string;
   catalogueDetail?: string;
   catalogueBlocked?: boolean;
+  catalogueConfigured?: boolean;
   catalogueRoute?: string;
   code: string;
   name: string;
@@ -175,13 +176,13 @@ interface WalletOperatorFunction {
   selector: 'app-dashboard',
   standalone: true,
   imports: [
-    LanguageComponent,TranslatePipe,
+    TranslatePipe,
     DatePipe,
     DecimalPipe,
     NgStyle,
     ReactiveFormsModule,
     ProfileModalComponent,
-    RoleSwitcherComponent
+    MemberBarComponent
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
@@ -190,6 +191,8 @@ export class DashboardComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private catalogueRequest = 0;
+  private catalogueLoaded = false;
+  private subscriptionsLoaded = false;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly communities = inject(MemberCommunityService);
@@ -211,6 +214,7 @@ export class DashboardComponent implements OnInit {
   private readonly businesses = inject(BusinessProfileService);
   private readonly sanitizer = inject(DomSanitizer);
   private requestedServiceCode = '';
+  private readonly scopedShortcuts: Record<string,string> = {wallet:'wallet','build-up-balance':'marketplace','job-search':'jobs'};
   private returnToCommunityOnClose = false;
 
   readonly user = signal<User | null>(null);
@@ -380,6 +384,8 @@ export class DashboardComponent implements OnInit {
   });
   readonly listingArea = new FormControl('', { nonNullable: true });
   readonly marketplaceListings = signal<BuySellListing[]>([]);
+  readonly marketplaceListState = signal<'loading'|'ready'|'filtered'|'error'>('loading');
+  private marketplaceRequest = 0;
   readonly marketplaceSearch = new FormControl('', { nonNullable: true });
   readonly marketplaceArea = new FormControl('', { nonNullable: true });
   readonly marketplaceCategory = new FormControl('', { nonNullable: true });
@@ -773,13 +779,13 @@ export class DashboardComponent implements OnInit {
     this.auth.getSubscriptions().subscribe({
       next: (subscriptions) => {
         this.subscriptions.set(subscriptions);
+        this.subscriptionsLoaded = true;
         this.openRequestedService();
       }
     });
     this.communities.getActiveChurches().subscribe((churches) =>
       this.communityChurches.set(churches)
     );
-    this.loadMarketplaceListings();
     this.loadBusinessProfiles();
     this.loadPropertyListings();
     this.loadJobListings();
@@ -947,6 +953,17 @@ export class DashboardComponent implements OnInit {
     if (!this.requestedServiceCode) {
       return;
     }
+    const scopedCode = this.scopedShortcuts[this.requestedServiceCode];
+    if (scopedCode) {
+      if (!this.catalogueLoaded || !this.subscriptionsLoaded || !this.memberCommunity()) return;
+      const config = this.memberCommunity()?.serviceConfiguration;
+      if (!config?.serviceCodes.includes(scopedCode) || (scopedCode === 'wallet' &&
+          (!config.walletFreeAccess || !this.services.some(s => s.code === 'wallet' && s.catalogueConfigured)))) {
+        this.requestedServiceCode = '';
+        this.subscriptionError.set('This service is not available in this community.');
+        return;
+      }
+    }
 
     const service = this.services.find(
       (candidate) => candidate.code === this.requestedServiceCode
@@ -962,6 +979,7 @@ export class DashboardComponent implements OnInit {
 
   private async loadConfiguredServicePrices(): Promise<void> {
     const request = ++this.catalogueRequest;
+    this.catalogueLoaded = false;
     const fallback = Object.keys(memberCapabilities).map(code => ({code,name:this.services.find(s=>s.code===(memberCapabilities[code].native||code))?.name||code.replace(/-/g,' ')}));
     this.services.splice(0,this.services.length,...reconcileMemberCatalogue(this.services,fallback,false));
     try {
@@ -977,6 +995,8 @@ export class DashboardComponent implements OnInit {
       if (request !== this.catalogueRequest) return;
       this.services.splice(0,this.services.length,...reconcileMemberCatalogue(this.services,data.services,true,{...programmeContext(training,this.memberCommunity()?.churchId),funeralReady:funeral?.plans?.length > 0,funeralLogo:funeral?.logoUrl}));
       // Native fetch does not schedule a render in the zoneless Angular client.
+      this.catalogueLoaded = true;
+      if (this.requestedServiceCode && this.scopedShortcuts[this.requestedServiceCode]) this.openRequestedService();
       this.changeDetector.markForCheck();
     } catch { if (request === this.catalogueRequest) this.subscriptionError.set('Service pricing could not be loaded. Please refresh.'); }
   }
@@ -1011,6 +1031,7 @@ export class DashboardComponent implements OnInit {
     }
     if (service.code === 'build-up-balance' && this.isServiceActive(service)) {
       this.marketplaceOpen.set(true);
+      this.applyMarketplaceFilters();
       this.loadMarketplaceConversations();
       return;
     }
@@ -2028,17 +2049,10 @@ export class DashboardComponent implements OnInit {
 
     this.walletLoadNotice.set('');
     this.walletService.getMemberWallet(String(userId)).subscribe({
-      next: (wallet) => { if (wallet) this.walletBalance.set(wallet.balance); },
-      error: (error) => {
-        this.walletBalance.set(0);
-        this.walletLoadNotice.set(error.status === 404 ? 'Your wallet has not been activated.' : 'Your wallet balance is unavailable. Please refresh.');
-      }
-    });
-    this.walletService
-      .getWalletTransactions(`member-${userId}`)
-      .subscribe({ next: (transactions) =>
+      next: (wallet) => {
+        this.walletBalance.set(wallet.availableBalance);
         this.walletTransactions.set(
-          transactions.map((transaction) => ({
+          wallet.transactions.map((transaction) => ({
             description: transaction.description,
             date: new Intl.DateTimeFormat('en-ZA', {
               day: 'numeric',
@@ -2050,12 +2064,14 @@ export class DashboardComponent implements OnInit {
                 ? -transaction.amount
                 : transaction.amount
           }))
-        ),
-        error: (error) => {
-          this.walletTransactions.set([]);
-          if (error.status !== 404) this.walletLoadNotice.set('Wallet transactions are unavailable. Please refresh.');
-        }
-      });
+        );
+      },
+      error: (error) => {
+        this.walletBalance.set(0);
+        this.walletTransactions.set([]);
+        this.walletLoadNotice.set(error.status === 404 ? 'Your wallet has not been activated.' : 'Your wallet balance is unavailable. Please refresh.');
+      }
+    });
   }
 
   openWalletAction(action: WalletAction): void {
@@ -2244,7 +2260,10 @@ export class DashboardComponent implements OnInit {
   }
 
   applyMarketplaceFilters(): void {
-    this.buySell.searchBuySellListings({
+    const request = ++this.marketplaceRequest;
+    this.marketplaceListState.set('loading');
+    this.marketplaceListings.set([]);
+    const filters = {
       query: this.marketplaceSearch.value,
       area: this.marketplaceArea.value,
       category: this.marketplaceCategory.value,
@@ -2258,7 +2277,17 @@ export class DashboardComponent implements OnInit {
         | 'RESERVED'
         | 'SOLD'
         | ''
-    }).subscribe((listings) => this.marketplaceListings.set(listings));
+    };
+    const filtered = Boolean(filters.query || filters.area || filters.category || filters.condition ||
+      filters.minPrice || filters.maxPrice || filters.community || filters.minimumRating || filters.status !== 'AVAILABLE');
+    this.buySell.searchBuySellListings(filters).subscribe({
+      next: listings => {
+        if (request !== this.marketplaceRequest) return;
+        this.marketplaceListings.set(listings);
+        this.marketplaceListState.set(filtered ? 'filtered' : 'ready');
+      },
+      error: () => { if (request === this.marketplaceRequest) this.marketplaceListState.set('error'); }
+    });
   }
 
   clearMarketplaceFilters(): void {
@@ -2418,12 +2447,6 @@ export class DashboardComponent implements OnInit {
     this.marketplaceConversation.set(conversation);
     this.marketplaceNotice.set('');
     this.refreshMarketplaceChat();
-  }
-
-  private loadMarketplaceListings(): void {
-    this.buySell.getBuySellListings().subscribe((listings) =>
-      this.marketplaceListings.set(listings)
-    );
   }
 
   private loadMarketplaceConversations(): void {
@@ -2679,7 +2702,7 @@ export class DashboardComponent implements OnInit {
 
   private returnToCommunity(): void {
     if (this.returnToCommunityOnClose) {
-      void this.router.navigate(['/community']);
+      void this.router.navigate(['/community'], {queryParams:{communityId:this.route.snapshot.queryParamMap.get('communityId')}});
     }
   }
 

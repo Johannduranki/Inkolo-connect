@@ -69,8 +69,8 @@ export class MemberCommunityService {
     if (!community?.churchName) {
       return 'My Community';
     }
-    return community.branchName
-      ? `${community.churchName} - ${community.branchName}`
-      : community.churchName;
+    const name = (community.serviceConfiguration?.id || community.churchId) === 'community-ecosa'
+      ? community.churchName.replace(/^ecosa(?: connect)?$/i, 'ECOSA') : community.churchName;
+    return community.branchName ? `${name} - ${community.branchName}` : name;
   }
 }
