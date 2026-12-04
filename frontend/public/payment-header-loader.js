@@ -6,7 +6,8 @@ if(location.pathname.replace(/\/$/,'')==='/payments/cycle'){
   const back=original?.querySelector('a[href="/dashboard/member"]');
   if(back && params.get('communityId'))back.href='/dashboard/member?communityId='+encodeURIComponent(params.get('communityId'));
   async function start(){
-    const response=await fetch('/login',{cache:'no-cache'});
+    // Request the directory entry directly: some TLS proxies return an HTTP redirect for /login.
+    const response=await fetch('/login/',{cache:'no-cache',redirect:'error'});
     if(!response.ok)return;
     const doc=new DOMParser().parseFromString(await response.text(),'text/html');
     const path=[...doc.querySelectorAll('script[type=module][src]')].map(s=>s.getAttribute('src')).find(src=>/^\/?main(?:[-.][\w-]+)?\.js$/.test(src));

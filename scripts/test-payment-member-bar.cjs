@@ -5,6 +5,8 @@ const origin=process.env.UI_ORIGIN||'http://127.0.0.1:13413',id='community-ecosa
  const b=await chromium.launch({channel:'msedge',headless:true});
  try{for(const width of [320,390,908,1440]){
   const ctx=await b.newContext({viewport:{width,height:800},serviceWorkers:'block'}),p=await ctx.newPage();
+  const headerEntries=[];
+  p.on('request',req=>{const url=new URL(req.url());if(req.resourceType()==='fetch' && /^\/login\/?$/.test(url.pathname))headerEntries.push(url.pathname);});
   const member={churchId:id,churchName:'ECOSA Connect',tenantName:'Inkolo Connect',tenantLogoUrl:'/inkolo-connect-logo.png',communityLogoUrl:'/communities/ecosa/church-logo.webp',serviceConfiguration:{id,tenantId:'tenant-inkolo',serviceCodes:['community','jobs','marketplace','funeral-cover']},communityPalette:{primaryColor:'#321347',secondaryColor:'#51266b',accentColor:'#dfbd72',backgroundColor:'#f6f2e9'}};
   const services=[['community','My Community'],['jobs','Job Search'],['marketplace','Buy and Sell'],['funeral-cover','Funeral Cover']].map(([code,name])=>({code,name,mode:'free'}));
   const api={'/api/auth/me':{id:99,firstName:'Test',lastName:'Member',roles:['Member']},'/api/platform/community/me':member,'/api/platform/profile':{},'/api/preferences/language':{language:'en'},'/api/subscriptions':[{serviceCode:'jobs',status:'active',amountCents:0},{serviceCode:'funeral',provider:'funeral',status:'pending',amountCents:5400}],'/api/service-pricing':{services},'/api/funeral-cover/member':{plans:[{}]},'/api/cycle/billing':{communities:[{id,name:'ECOSA Connect',communityPalette:member.communityPalette,services:[]}],subscriptions:[],mode:'sandbox'},'/api/heritage/access':{scopes:[],subscriptions:[],invitations:[]}};
@@ -33,6 +35,7 @@ const origin=process.env.UI_ORIGIN||'http://127.0.0.1:13413',id='community-ecosa
   await bar.getByRole('button',{name:'Account menu'}).click();
   await bar.getByRole('link',{name:'My payments'}).click();
   await p.waitForURL('**/payments/cycle?communityId='+id);await bar.getByText('ECOSA Connect',{exact:true}).waitFor();
+  assert.deepEqual(headerEntries,['/login/'],'Load the HTTPS directory entry without a proxy redirect');
   await checkButton();
   assert.equal(await bar.locator('.platform-mark a').getAttribute('href'),'https://inkolo.co.za/');
   const after=await geometry();
