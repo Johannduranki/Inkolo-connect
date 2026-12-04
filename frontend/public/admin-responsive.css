@@ -10,8 +10,8 @@ header select[aria-label="Admin workspace"] {
   max-width: 100%;
   box-sizing: border-box;
 }
-header a { color: inherit !important; }
-header a[style*="background"] { color: #102c42 !important; }
+header:not(.compact-member-bar) a { color: inherit !important; }
+header:not(.compact-member-bar) a[style*="background"] { color: #102c42 !important; }
 @media (max-width: 540px) {
   header label:has(select[aria-label="Admin workspace"]) { flex-basis: 100%; width: 100%; }
 }

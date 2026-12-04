@@ -19,7 +19,7 @@
 <div class="member-actions">
 @if(showCommunityLink() && communityUrl()) {
   <a class="my-community-button" [href]="communityUrl()" [attr.aria-label]="'My community' | translate" [title]="'My community' | translate">
-    <span class="home-symbol" aria-hidden="true">&#8962;</span><span class="home-label">{{ 'My community' | translate }}</span>
+    <img class="home-symbol" src="/icon-community-home.svg" width="18" height="18" alt=""><span class="home-label">{{ 'My community' | translate }}</span>
   </a>
 }
 <button type="button" class="account-trigger" popovertarget="member-account-panel" aria-label="Account menu">

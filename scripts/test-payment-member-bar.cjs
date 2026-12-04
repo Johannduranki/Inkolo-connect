@@ -3,7 +3,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const origin=process.env.UI_ORIGIN||'http://127.0.0.1:13413',id='community-ecosa';
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true});
- try{for(const width of [390,1440]){
+ try{for(const width of [320,390,908,1440]){
   const ctx=await b.newContext({viewport:{width,height:800},serviceWorkers:'block'}),p=await ctx.newPage();
   const member={churchId:id,churchName:'ECOSA Connect',tenantName:'Inkolo Connect',tenantLogoUrl:'/inkolo-connect-logo.png',communityLogoUrl:'/communities/ecosa/church-logo.webp',serviceConfiguration:{id,tenantId:'tenant-inkolo',serviceCodes:['community','jobs','marketplace','funeral-cover']},communityPalette:{primaryColor:'#321347',secondaryColor:'#51266b',accentColor:'#dfbd72',backgroundColor:'#f6f2e9'}};
   const services=[['community','My Community'],['jobs','Job Search'],['marketplace','Buy and Sell'],['funeral-cover','Funeral Cover']].map(([code,name])=>({code,name,mode:'free'}));
@@ -13,7 +13,16 @@ const origin=process.env.UI_ORIGIN||'http://127.0.0.1:13413',id='community-ecosa
   await ctx.route('**/api/**',r=>r.fulfill({json:api[new URL(r.request().url()).pathname]??[]}));
   await p.goto(origin+'/dashboard/member?communityId='+id);
   const bar=p.locator('header.compact-member-bar');
+  async function checkButton(){
+    const link=bar.getByRole('link',{name:'My community',exact:true});
+    await link.locator('.home-symbol').evaluate(im=>im.decode());
+    const style=await link.evaluate(a=>{const cs=getComputedStyle(a),box=a.getBoundingClientRect(),account=a.parentElement.querySelector('.account-trigger').getBoundingClientRect();return {fill:cs.backgroundColor,ink:cs.color,decoration:cs.textDecorationLine,width:box.width,height:box.height,right:box.right,next:account.left,aligned:Math.abs(box.y+box.height/2-account.y-account.height/2)<2}});
+    assert(style.fill!=='rgba(0, 0, 0, 0)'&&style.ink==='rgb(255, 255, 255)'&&style.decoration==='none','Community link lacks its button styling: '+JSON.stringify({width,url:p.url(),style}));
+    assert(style.height===44&&style.width>=44&&style.aligned&&style.right<=style.next,'Community and account buttons must align without overlap');
+    assert.equal(await link.locator('.home-label').isVisible(),width>820);
+  }
   await bar.getByText('ECOSA Connect',{exact:true}).waitFor();
+  await checkButton();
   assert.equal(await bar.getByRole('link',{name:'My community',exact:true}).getAttribute('href'),'/community?communityId='+id);
   const explore=p.locator('.services-section');await explore.getByRole('heading',{name:'Buy and Sell',exact:true}).waitFor();
   for(const name of ['My Community','Job Search','Funeral Cover'])assert.equal(await explore.getByRole('heading',{name,exact:true}).count(),0);
@@ -24,6 +33,7 @@ const origin=process.env.UI_ORIGIN||'http://127.0.0.1:13413',id='community-ecosa
   await bar.getByRole('button',{name:'Account menu'}).click();
   await bar.getByRole('link',{name:'My payments'}).click();
   await p.waitForURL('**/payments/cycle?communityId='+id);await bar.getByText('ECOSA Connect',{exact:true}).waitFor();
+  await checkButton();
   assert.equal(await bar.locator('.platform-mark a').getAttribute('href'),'https://inkolo.co.za/');
   const after=await geometry();
   if(Math.abs(after[1][1]-dimensions[1][1])>2)console.log(await bar.evaluate(h=>[...h.children].map(el=>[el.tagName,el.className,getComputedStyle(el).display])));

@@ -21,7 +21,7 @@ test('member header keeps account actions and compact language selection', () =>
 
 test('header stylesheet is shipped independently and protects narrow community controls', () => {
   assert.match(read('src/index.html'), /href="\/member-header.css"/);
-  for (const page of ['src/index.html','public/cycle.html']) assert.match(read(page), /href="\/compact-member-bar.css"/);
+  for (const page of ['src/index.html','public/cycle.html']) assert.match(read(page), /href="\/compact-member-bar\.css(?:\?v=[\w-]+)?"/);
   const css = read('public/member-header.css');
   assert.match(css, /@media\(max-width:640px\)/);
   assert.match(css, /app-role-switcher label \{grid-template-columns:minmax\(0,1fr\)\}/);
